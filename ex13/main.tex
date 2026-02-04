@@ -1,0 +1,456 @@
+% Template of basic phisics experiment 基于 article template, 在此基础上做修改
+% 设定文章编码类型, 正文字号为五号则 zihao=5, 正文字号为小四则 zihao=-4
+\documentclass[zihao=5, UTF8]{article}
+
+
+% 自定义宏定义
+\def\N{\mathbb{N}}
+\def\F{\mathbb{F}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\T{\mathbb{T}}
+\def\S{\mathbb{S}}
+\def\A{\mathbb{A}}
+\def\I{\mathscr{I}}
+\def\d{\mathrm{d}}
+\def\p{\partial}
+
+
+% 物理实验报告所需的其它宏包
+\usepackage{ulem}   % \uline 下划线支持
+
+% 导入基本宏包
+\usepackage[UTF8]{ctex}     % 设置文档为中文语言
+\usepackage[colorlinks, linkcolor=blue, anchorcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}  % 宏包: 自动生成超链接 (此宏包与标题中的数学环境冲突)
+% \usepackage{docmute}    % 宏包: 子文件导入时自动去除导言区, 用于主/子文件的写作方式, \include{./51单片机笔记}即可. 注: 启用此宏包会导致.tex文件capacity受限.
+\usepackage{amsmath}    % 宏包: 数学公式
+\usepackage{physics}
+\usepackage{bm}
+\usepackage{mathrsfs}   % 宏包: 提供更多数学符号
+\usepackage{amssymb}    % 宏包: 提供更多数学符号
+\usepackage{pifont}     % 宏包: 提供了特殊符号和字体
+\usepackage{extarrows}  % 宏包: 更多箭头符号
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{subfigure}
+
+\renewcommand{\dd}{\mathrm{d}}
+
+% 列表环境设置
+\usepackage{enumitem}   % 宏包: 列表环境设置
+    \setlist[enumerate]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \newlist{circledenum}{enumerate}{1} % 创建一个新的枚举环境
+    \setlist[circledenum,1]{
+        label=\protect\circled{\arabic*}, % 使用 \arabic* 来获取当前枚举计数器的值, 并用 \circled 包装它
+        ref=\arabic*, % 如果需要引用列表项, 这将决定引用格式(这里仍然使用数字)
+        itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em
+    }
+% 文章页面 margin 设置
+\usepackage[a4paper]{geometry}  % 宏包: 文章页面 margin 设置
+    \geometry{top=0.75in}
+    \geometry{bottom=0.75in}
+    \geometry{left=0.75in}
+    \geometry{right=0.75in}   % 设置上下左右页边距
+    \geometry{marginparwidth=1.75cm}    % 设置边注距离(注释、标记等)
+
+% 自定义数学环境
+\usepackage{amsthm} % 宏包: 数学环境配置
+% theorem-line 环境自定义
+    \newtheoremstyle{MyLineTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: }% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyLineTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{LineTheorem}{Theorem.\,}
+% theorem-block 环境自定义
+    \newtheoremstyle{MyBlockTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyBlockTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{BlockTheorem}[LineTheorem]{Theorem.\,} % 使用 LineTheorem 的计数器
+% definition 环境自定义
+    \newtheoremstyle{MySubsubsectionStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {0pt}% <space after theorem head>
+        {\textbf{#3}}% 设置标题内容顺序
+    \theoremstyle{MySubsubsectionStyle} % 应用自定义的定理样式
+    \newtheorem{definition}{}
+
+
+% 有色文本框及其设置
+\usepackage[dvipsnames,svgnames]{xcolor}    %设置插入的文本框颜色
+\usepackage[strict]{changepage}     % 提供一个 adjustwidth 环境
+\usepackage{framed}     % 实现方框效果
+    \definecolor{graybox_color}{rgb}{0.95,0.95,0.96} % 文本框颜色. 修改此行中的 rgb 数值即可改变方框纹颜色, 具体颜色的rgb数值可以在网站https://colordrop.io/ 中获得. (截止目前的尝试还没有成功过, 感觉单位不一样)(找到喜欢的颜色, 点击下方的小眼睛, 找到rgb值, 复制修改即可)
+    \newenvironment{graybox}{%
+    \def\FrameCommand{%
+    \hspace{1pt}%
+    {\color{gray}\small \vrule width 2pt}%
+    {\color{graybox_color}\vrule width 4pt}%
+    \colorbox{graybox_color}%
+    }%
+    \MakeFramed{\advance\hsize-\width\FrameRestore}%
+    \noindent\hspace{-4.55pt}% disable indenting first paragraph
+    \begin{adjustwidth}{}{7pt}%
+    \vspace{2pt}\vspace{2pt}%
+    }
+    {%
+    \vspace{2pt}\end{adjustwidth}\endMakeFramed%
+    }
+
+% 各级标题自定义设置
+\usepackage{titlesec}
+    % section标题自定义设置
+    \titleformat{\section}[hang]{\normalfont\huge\bfseries\centering}{第\,\thesection\,部分}{20pt}{}
+    % subsection标题自定义设置
+    \titleformat{\subsection}[hang]{\normalfont\Large\bfseries}{\,\thesubsection\,}{8pt}{}
+    % subsubsection标题自定义设置
+    \titleformat{\subsubsection}[hang]{\normalfont\large\bfseries}{\,\thesubsubsection\,}{6pt}{}
+
+% 外源代码插入设置
+\usepackage{matlab-prettifier}
+    \lstset{
+        style=Matlab-editor,  % 继承matlab代码颜色等
+    }
+\usepackage[most]{tcolorbox} % 引入tcolorbox包
+\usepackage{listings} % 引入listings包
+    \tcbuselibrary{listings, skins, breakable}
+    \lstdefinestyle{matlabstyle}{
+        language=Matlab,
+        basicstyle=\small,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        keepspaces=true,
+        numbers=left,
+        numbersep=15pt,
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        tabsize=2
+    }
+    \newtcblisting{matlablisting}{
+        arc=0pt,
+        top=0pt,
+        bottom=0pt,
+        left=1mm,
+        listing only,
+        listing style=matlabstyle,
+        breakable,
+        colback=white   % 选一个合适的颜色
+    }
+
+% table 支持
+\usepackage{booktabs}   % 宏包: 三线表
+\usepackage{tabularray} % 宏包: 表格排版
+\usepackage{longtable}  % 宏包: 长表格
+
+% figure 设置
+\usepackage{graphicx}  % 支持 jpg, png, eps, pdf 图片
+\usepackage{svg}       % 支持 svg 图片
+    \svgsetup{
+        % 指向 inkscape.exe 的路径
+        inkscapeexe = C:/aa_MySame/inkscape/bin/inkscape.exe,
+        % 一定程度上修复导入后图片文字溢出几何图形的问题
+        inkscapelatex = false
+    }
+
+
+% 图表进阶设置
+\usepackage{float}     % 图表位置浮动设置
+\usepackage{caption}    % 图注、表注
+    \captionsetup[figure]{name=图}
+    \captionsetup[table]{name=表}
+    \captionsetup{labelfont=bf, font=small}
+
+%% 文章默认字体设置
+%    \usepackage{fontspec}   % 宏包: 字体设置
+%        \setmainfont{SimSun}[
+%            BoldFont = SimHei, % 设置粗体字为黑体
+%            ItalicFont = KaiTi, % 设置斜体字为楷体
+%            BoldItalicFont = KaiTi % 设置粗斜体字为楷体
+%        ]
+%        %\setCJKmainfont[AutoFakeBold=3]{SimSun} % 设置加粗字体为 SimSun 族, AutoFakeBold 可以调整字体粗细
+\setmainfont{Times New Roman} % 设置英文字体为Times New Roman
+% \setmainfont{Palatino Linotype.ttf}
+% \setCJKmainfont{SimHei.ttf} 
+% \setCJKmainfont{PingFang SC} 
+\setCJKmainfont{Heiti SC}
+% \setCJKsansfont{Songti.ttf}
+% \setCJKmonofont{SimSun.ttf}
+\punctstyle{kaiming}
+% 偏好的几个字体, 可以根据需要自行加入字体ttf文件并调用
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}} % 重新定义 LaTeX 的 \emph{}(强调)命令,让它不再使用默认的"斜体"样式,而是改成使用 楷体(kaishu)来显示强调内容
+
+% 其它设置
+    % equation 公式编号设置
+        \makeatletter
+        \renewcommand{\theequation}{\thesection.\arabic{equation}}
+        \makeatother
+    % 脚注设置
+        \renewcommand\thefootnote{\ding{\numexpr171+\value{footnote}}}
+    % 参考文献引用设置
+        \bibliographystyle{unsrt}   % 设置参考文献引用格式为unsrt
+        \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}     % 自定义上角标式引用
+    % 文章序言设置
+        \newcommand{\cnabstractname}{序言}
+        \newenvironment{cnabstract}{%
+            \par\Large
+            \noindent\mbox{}\hfill{\bfseries \cnabstractname}\hfill\mbox{}\par
+            \vskip 2.5ex
+            }{\par\vskip 2.5ex}
+
+\usepackage{pdfpages}
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}}
+
+%改这里可以修改实验报告表头的信息
+\newcommand{\experiName}{光路偏振}
+\newcommand{\supervisor}{张嘉楠}
+\newcommand{\name}{黄浩桓}
+\newcommand{\studentNum}{2024K8009922005}
+\newcommand{\class}{1}
+\newcommand{\group}{06}
+\newcommand{\seat}{1}
+\newcommand{\dateYear}{2025}
+\newcommand{\dateMonth}{12}
+\newcommand{\dateDay}{1}
+\newcommand{\room}{西实201}
+\newcommand{\others}{$\square$}
+%% 如果是调课、补课, 改为: $\square$\hspace{-1em}$\surd$
+%% 否则, 请用: $\square$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 页眉页脚设置
+\usepackage{fancyhdr}   %宏包: 页眉页脚设置
+    \pagestyle{fancy}
+    \fancyhf{}
+    \cfoot{\thepage}
+    \renewcommand\headrulewidth{1pt}
+    \renewcommand\footrulewidth{0pt}
+    \rhead{\bfseries 分组序号: \class \ -\ \group -\ \seat}
+    \chead{ \experiName,\name, \studentNum}
+    \lhead{\dateYear .\dateMonth .\dateDay}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+
+\begin{center}
+    \LARGE \bf 《\, 基\, 础\, 物\, 理\, 实\, 验\, 》\, 实\, 验\, 报\, 告
+\end{center}
+
+\begin{center}
+    \noindent \emph{实验名称}\underline{\makebox[25em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[8em][c]{\supervisor}}\\
+    \emph{姓名}\underline{\makebox[6em][c]{\name}} 
+    % 如果名字比较长, 可以修改box的长度"6em"
+    \emph{学号}\underline{\makebox[10em][c]{\studentNum}}
+    \emph{分班分组及座号} \underline{\makebox[5em][c]{\class \ -\ \group \ -\ \seat }\emph{号}}\\
+    \emph{实验日期} \underline{\makebox[3em][c]{\dateYear}}\emph{年}
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{实验地点}\underline{{\makebox[5em][c]\room}}
+    \emph{调课/补课} \underline{\makebox[3em][c]{\others\ 是}}
+    \emph{成绩评定} \underline{\hspace{5em}}
+    {\noindent}
+    \rule[8pt]{17cm}{0.2em}
+\end{center}
+
+% 控制目录不换页
+\vspace{1cm}
+\setcounter{tocdepth}{2}  % 目录深度为 2(不显示 subsubsection)
+\noindent\begin{minipage}{\textwidth}\centering
+\tableofcontents\thispagestyle{plain} % 显示页码、页眉等
+\end{minipage}
+\newpage
+
+\section{实验目的}
+\begin{enumerate}
+ \item 了解与学习激光产生的基本原理以及传播和接收等基本特性;
+ \item 观测激光传输, 扩束等实验现象;
+ \item 通过搭建\,马赫—曾德\,干涉仪掌握激光光路的基本调节方法; 
+ \item 通过检偏器学习激光偏振态的检验;
+ \item 了解与学习空间光耦合进光纤的调整方法, 并思考如何提高耦合效率;
+ \item 掌握光纤数值孔径的测量方法.
+\end{enumerate}
+
+\section{实验原理}
+\begin{enumerate}
+ \item M-Z干涉仪: 同源相干光经分束后走不同光程再合束, 因相位差产生干涉条纹; 条纹位置和间距与两臂相位/夹角有关, 用以表征介质或光程变化;
+ \item 马吕斯定律(偏振): 偏振片使光在单一振动方向上传播, 检偏器与其夹角为 $\phi$ 时透射强度满足
+\[
+I = I_0 \cos^2 \phi, 
+\]据此检验与定量测偏振态.
+ \item 光纤导光与耦合: 折射率阶跃/渐变形成全反射与波导模式; 耦合效率取决于光斑尺寸与发散角对纤芯与 NA 的匹配、同轴度及反射/散射损耗;
+ \item 数值孔径(NA)测量: 远场半角 $\theta_{in}$ 满足 
+ \[
+ \text{NA} = \sin \theta_{in}
+ \] 实验以功率阈值法测半径与距离求角度, 从而得到 NA.
+\end{enumerate}
+
+\section{实验内容与步骤}
+\subsection{观察激光与搭建基本光路}
+\begin{enumerate}
+ \item 粗略规划光路安排,摆放各个器件位置,尽量保持光路沿着平台上的孔线. 这点实际上是后续光路搭建的基础;
+ \item 确定光路整体高度, 对于光阑高度, 可以通过将光阑置于靠近激光出口位置(使得激光恰能够穿过光阑小孔中心), 此时所有光阑等高;
+ \item 打开 He-Ne 激光器, 用一光阑放置在激光输出口位置\textbf{当作开关使用};
+ \item 如图\ref{fig:准直}所示, 调节 A 使激光穿过 a, 调节 B 使激光穿过 b, 重复数次至二者收敛, 达到准直效果(注意 \textbf{远调远, 近调近}).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/准直.png}
+    \caption{两光阑定标光路准直原理图}
+    \label{fig:准直}
+\end{figure}
+\end{enumerate}
+
+\subsection{搭建M-Z干涉仪与观察干涉条纹}
+\paragraph{扩束} 使用 \textbf{短焦平凹, 长焦平凸} 透镜组对激光进行扩束, 使得光斑直径约为原来的 $4$ 倍(焦距$3 \unit{cm}$的平凹透镜与焦距$12 \unit{cm}$的平凸透镜, 间隔约$9\unit{cm}$, 搭建光路时需要留好一定距离);
+\paragraph{分束} 在平凸透镜之后放置分束棱镜, 使得一部分光沿原路继续前进, 另一部分光垂直折射出去; 再在预设的路径上放置一反射镜(3)和一远(d)一近(c)固定两个光阑,采取同步骤一(4)一样的操作(注意此时调节的是 \textbf{分束棱镜和反射镜3}), 使经反射镜3反射的一路光同时经过光阑 c 和光阑 d;
+\paragraph{合束} 放置反射镜 4,使分束镜透射的一路光经反射镜 4 反射后大致沿着孔线;在两路光交叉的放置合束棱镜,同样采用步骤一(5)的操作(反射镜4和合束棱镜), 使两路光在远近重合.
+最终光路图如图\ref{fig:MZ光路}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/MZ光路.jpg}
+    \caption{M-Z 干涉仪光路实物图}
+    \label{fig:MZ光路}
+\end{figure}
+当两条路径的光在远、近处均重合时, 可以观察到图\ref{fig:干涉纹样}所示干涉条纹.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figs/干涉纹样.jpg}
+    \caption{M-Z干涉仪的干涉条纹}
+    \label{fig:干涉纹样}
+\end{figure}
+\subsection{激光偏振态的检验}
+
+将激光器(光阑及两面反射镜), 起偏器, 检偏器和光功率计按顺序安装; 旋转起偏器, 使得经过起偏器后的光强达到最大值, 记录此时检偏器的角度 $\theta_0$; 旋转检偏器, 记录不同角度 $\theta$ 下的光强 $I$, 直至光强达到最小值; 重复上述过程, 共测量 $7$ 组数据, 并记录在表格中.
+\noindent
+\(I_{\max}=\underline{0.580{mW}}\quad,\quad
+I_{\min}=\underline{0.06\unit{\mu W}}\)
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+$\theta$ & $0^\circ$ & $15^\circ$ & $30^\circ$ & $45^\circ$ & $60^\circ$ & $75^\circ$ & $90^\circ$ \\
+\hline
+$I$ & 0.580 & 0.517 & 0.421 & 0.267 & 0.138 & 0.030 & 0.000 \\
+\hline
+$\cos\theta$ & 1.000 & 0.966 & 0.866 & 0.707 & 0.500 & 0.259 & 0.000 \\
+\hline
+$\cos^2\theta$ & 1.000 & 0.933 & 0.750 & 0.500 & 0.250 & 0.067 & 0.000 \\
+\hline
+$\,I-I_{\min}\,$ & 0.580 & 0.517 & 0.421 & 0.267 & 0.138 & 0.030 & 0.000 \\
+\hline
+\end{tabular}
+\caption{马吕斯定律测量数据表}
+\end{table}
+进行线性拟合如下图所示
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/part2_I-cosine.pdf}
+    \caption{马吕斯定律线性拟合}
+\end{figure}
+线性拟合结果过原点且线性较好, 实验结果符合理论预期.
+
+\subsection{测量光纤数值孔径}
+由于时间紧张, 使用激光笔代替, 观察到单模光纤输出端有圆形光斑如下图所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figs/光斑.jpg}
+    \caption{光纤输出圆斑}
+\end{figure}
+
+\begin{enumerate}
+  \item 将功率计固定在一维平移台上,使探头位于圆斑中心;记录此时功率 $P_1$ 与平移台千分丝杆刻度 $R_1$.
+  \item 沿直径方向移动功率计,当 $P_2 = 0.1\,P_1$ 时记录刻度 $R_2$,则圆斑近似半径
+  \[
+    R = \lvert R_1 - R_2 \rvert .
+  \]
+  \item 测量光纤输出端到功率计探头的距离 $L$,则输出孔径角
+  \[
+     i_n = \arctan\!\left(\frac{R}{L}\right).
+  \]
+  \item 计算光纤数值孔径
+  \[
+     NA = \sin i_n .
+  \]
+  \item 重复多次测量并取平均.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|c|c|c|c|c|c|}
+    \hline
+    \shortstack{$i_n$\\ 次数} & 1 & 2 & 3 & 4 & 5 \\ \hline
+    $R_1$ & 0.839 & 1.115 & 0.879 & 1.010 & 0.890  \\ \hline
+    $R_2$ & 10.091 & 9.905 & 9.989 & 10.051 & 10.085  \\ \hline
+    $\lvert R_1 - R_2 \rvert$ & 9.252 & 8.790 & 9.110 & 9.041 & 9.195  \\ \hline
+    $L$ & 75 & 75 & 75 & 75 & 75  \\ \hline
+    $i_n=\arctan\!\left(\dfrac{R}{L}\right)$ & 0.1233 & 0.1172 & 0.1215 & 0.1205 & 0.1226  \\ \hline
+    $NA=\sin i_n$ & 0.123 & 0.117 & 0.121 & 0.120 & 0.122  \\ \hline
+  \end{tabular}
+  \caption{数值孔径测量数据表($R=\lvert R_1-R_2\rvert$, $i_n=\arctan(R/L)$, $NA=\sin i_n$)}
+\end{table}
+取平均得出
+$$\overline{NA} = 0.1206 \approx 0.121.$$
+
+\section{思考题}
+
+\begin{enumerate}
+\item \textbf{不同类型干涉仪的原理及优缺点}
+\begin{itemize}
+\item \textbf{迈克耳孙(Michelson)}:两臂反射后合束形成相位差.优点:结构简单、可测绝对/微小光程差;分辨率高.缺点:对振动、空气扰动敏感,臂差大时相干要求高.
+\item \textbf{马赫–曾德尔(Mach–Zehnder, M–Z)}:\emph{分束—独立两臂—合束}的传输型干涉.优点:光路可插入被测介质/样品,易做流场、热场、折射率成像.缺点:两套准直对准要求高,环境漂移易引入相位噪声.
+\item \textbf{法布里–珀罗(Fabry–Perot, F–P)}:两高反镜形成多光束干涉.优点:谱分辨率极高(精细结构、窄线宽测量).缺点:自由光谱范围有限,对平行度、反射率一致性要求高.
+\item \textbf{萨尼亚克(Sagnac)}:环形干涉,顺/逆时针两束形成相位差.优点:角速度/陀螺敏感.缺点:对光源偏振、散射损耗较敏感.
+\item \textbf{特温曼–格林(Twyman–Green)}:迈克耳孙的成像/检验改型.优点:光学元件面形/像差检测.缺点:对相干性与环境稳定性要求高.
+\end{itemize}
+
+\item \textbf{干涉仪在不同领域的应用}
+\begin{itemize}
+\item \textbf{计量与形貌}:长度标准、表面轮廓/面形误差、薄膜厚度与折射率.
+\item \textbf{光谱与频稳}:F–P 腔做高分辨光谱、激光频率锁定.
+\item \textbf{成像与生医}:相位成像、OCT 光学相干层析、活体组织微结构成像.
+\item \textbf{传感}:M–Z/F–P 光纤干涉传感(温度、应变、折射率、化学/生物).
+\item \textbf{地球物理/天文}:Sagnac 光纤陀螺、长基线干涉测量、引力波干涉仪等.
+\end{itemize}
+
+\item \textbf{M–Z 干涉仪中是否可以形成圆形干涉条纹？}\
+可以.在常规平面波、等厚干涉配置下,M–Z 常见\emph{平行条纹};若将两臂光束调整为\emph{等倾角干涉}(例如使用点光源/透镜使两束在像平面形成近似球面波并在共焦处观察),即可得到\textbf{等倾环}(同心圆环)条纹.条纹形态取决于两束波前(平面/球面)及观察平面的位置.
+
+\item \textbf{光纤数值孔径(NA)的物理意义}\
+在空气中
+\[
+\mathrm{NA}=\sqrt{n_{\mathrm{core}}^{2}-n_{\mathrm{clad}}^{2}}=\sin\theta_{\mathrm{in}},
+\]
+表示光纤能够\textbf{接受/发射的最大半角}(接受锥).NA 越大,允许的入射发散角越大、耦合容差越高;在多模纤中,模数近似与 $(a,\mathrm{NA}/\lambda)^2$ 成正比($a$ 为纤芯半径).
+\end{enumerate}
+
+\section{附录}
+\includepdf[pages=-]{Figs/黄浩桓-光路偏振-预习报告.pdf}
+\includepdf[pages=-]{Figs/黄浩桓-光路偏振-数据.pdf}
+\end{document}

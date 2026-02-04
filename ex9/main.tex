@@ -1,0 +1,521 @@
+% Template of basic phisics experiment 基于 article template, 在此基础上做修改
+% 设定文章编码类型, 正文字号为五号则 zihao=5, 正文字号为小四则 zihao=-4
+\documentclass[zihao=5, UTF8]{article}
+
+
+% 自定义宏定义
+\def\N{\mathbb{N}}
+\def\F{\mathbb{F}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\T{\mathbb{T}}
+\def\S{\mathbb{S}}
+\def\A{\mathbb{A}}
+\def\I{\mathscr{I}}
+\def\d{\mathrm{d}}
+\def\p{\partial}
+
+
+% 物理实验报告所需的其它宏包
+\usepackage{ulem}   % \uline 下划线支持
+
+% 导入基本宏包
+\usepackage[UTF8]{ctex}     % 设置文档为中文语言
+\usepackage[colorlinks, linkcolor=blue, anchorcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}  % 宏包: 自动生成超链接 (此宏包与标题中的数学环境冲突)
+% \usepackage{docmute}    % 宏包: 子文件导入时自动去除导言区, 用于主/子文件的写作方式, \include{./51单片机笔记}即可. 注: 启用此宏包会导致.tex文件capacity受限.
+\usepackage{amsmath}    % 宏包: 数学公式
+\usepackage{physics}
+\usepackage{bm}
+\usepackage{mathrsfs}   % 宏包: 提供更多数学符号
+\usepackage{amssymb}    % 宏包: 提供更多数学符号
+\usepackage{pifont}     % 宏包: 提供了特殊符号和字体
+\usepackage{extarrows}  % 宏包: 更多箭头符号
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{subfigure}
+
+\renewcommand{\dd}{\mathrm{d}}
+
+% 列表环境设置
+\usepackage{enumitem}   % 宏包: 列表环境设置
+    \setlist[enumerate]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \newlist{circledenum}{enumerate}{1} % 创建一个新的枚举环境
+    \setlist[circledenum,1]{
+        label=\protect\circled{\arabic*}, % 使用 \arabic* 来获取当前枚举计数器的值, 并用 \circled 包装它
+        ref=\arabic*, % 如果需要引用列表项, 这将决定引用格式(这里仍然使用数字)
+        itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em
+    }
+% 文章页面 margin 设置
+\usepackage[a4paper]{geometry}  % 宏包: 文章页面 margin 设置
+    \geometry{top=0.75in}
+    \geometry{bottom=0.75in}
+    \geometry{left=0.75in}
+    \geometry{right=0.75in}   % 设置上下左右页边距
+    \geometry{marginparwidth=1.75cm}    % 设置边注距离(注释、标记等)
+
+% 自定义数学环境
+\usepackage{amsthm} % 宏包: 数学环境配置
+% theorem-line 环境自定义
+    \newtheoremstyle{MyLineTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: }% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyLineTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{LineTheorem}{Theorem.\,}
+% theorem-block 环境自定义
+    \newtheoremstyle{MyBlockTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyBlockTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{BlockTheorem}[LineTheorem]{Theorem.\,} % 使用 LineTheorem 的计数器
+% definition 环境自定义
+    \newtheoremstyle{MySubsubsectionStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {0pt}% <space after theorem head>
+        {\textbf{#3}}% 设置标题内容顺序
+    \theoremstyle{MySubsubsectionStyle} % 应用自定义的定理样式
+    \newtheorem{definition}{}
+
+
+% 有色文本框及其设置
+\usepackage[dvipsnames,svgnames]{xcolor}    %设置插入的文本框颜色
+\usepackage[strict]{changepage}     % 提供一个 adjustwidth 环境
+\usepackage{framed}     % 实现方框效果
+    \definecolor{graybox_color}{rgb}{0.95,0.95,0.96} % 文本框颜色. 修改此行中的 rgb 数值即可改变方框纹颜色, 具体颜色的rgb数值可以在网站https://colordrop.io/ 中获得. (截止目前的尝试还没有成功过, 感觉单位不一样)(找到喜欢的颜色, 点击下方的小眼睛, 找到rgb值, 复制修改即可)
+    \newenvironment{graybox}{%
+    \def\FrameCommand{%
+    \hspace{1pt}%
+    {\color{gray}\small \vrule width 2pt}%
+    {\color{graybox_color}\vrule width 4pt}%
+    \colorbox{graybox_color}%
+    }%
+    \MakeFramed{\advance\hsize-\width\FrameRestore}%
+    \noindent\hspace{-4.55pt}% disable indenting first paragraph
+    \begin{adjustwidth}{}{7pt}%
+    \vspace{2pt}\vspace{2pt}%
+    }
+    {%
+    \vspace{2pt}\end{adjustwidth}\endMakeFramed%
+    }
+
+% 各级标题自定义设置
+\usepackage{titlesec}
+    % section标题自定义设置
+    \titleformat{\section}[hang]{\normalfont\huge\bfseries\centering}{第\,\thesection\,部分}{20pt}{}
+    % subsection标题自定义设置
+    \titleformat{\subsection}[hang]{\normalfont\Large\bfseries}{\,\thesubsection\,}{8pt}{}
+    % subsubsection标题自定义设置
+    \titleformat{\subsubsection}[hang]{\normalfont\large\bfseries}{\,\thesubsubsection\,}{6pt}{}
+
+% 外源代码插入设置
+\usepackage{matlab-prettifier}
+    \lstset{
+        style=Matlab-editor,  % 继承matlab代码颜色等
+    }
+\usepackage[most]{tcolorbox} % 引入tcolorbox包
+\usepackage{listings} % 引入listings包
+    \tcbuselibrary{listings, skins, breakable}
+    \lstdefinestyle{matlabstyle}{
+        language=Matlab,
+        basicstyle=\small,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        keepspaces=true,
+        numbers=left,
+        numbersep=15pt,
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        tabsize=2
+    }
+    \newtcblisting{matlablisting}{
+        arc=0pt,
+        top=0pt,
+        bottom=0pt,
+        left=1mm,
+        listing only,
+        listing style=matlabstyle,
+        breakable,
+        colback=white   % 选一个合适的颜色
+    }
+
+% table 支持
+\usepackage{booktabs}   % 宏包: 三线表
+\usepackage{tabularray} % 宏包: 表格排版
+\usepackage{longtable}  % 宏包: 长表格
+
+% figure 设置
+\usepackage{graphicx}  % 支持 jpg, png, eps, pdf 图片
+\usepackage{svg}       % 支持 svg 图片
+    \svgsetup{
+        % 指向 inkscape.exe 的路径
+        inkscapeexe = C:/aa_MySame/inkscape/bin/inkscape.exe,
+        % 一定程度上修复导入后图片文字溢出几何图形的问题
+        inkscapelatex = false
+    }
+
+
+% 图表进阶设置
+\usepackage{float}     % 图表位置浮动设置
+\usepackage{caption}    % 图注、表注
+    \captionsetup[figure]{name=图}
+    \captionsetup[table]{name=表}
+    \captionsetup{labelfont=bf, font=small}
+
+%% 文章默认字体设置
+%    \usepackage{fontspec}   % 宏包: 字体设置
+%        \setmainfont{SimSun}[
+%            BoldFont = SimHei, % 设置粗体字为黑体
+%            ItalicFont = KaiTi, % 设置斜体字为楷体
+%            BoldItalicFont = KaiTi % 设置粗斜体字为楷体
+%        ]
+%        %\setCJKmainfont[AutoFakeBold=3]{SimSun} % 设置加粗字体为 SimSun 族, AutoFakeBold 可以调整字体粗细
+\setmainfont{Times New Roman} % 设置英文字体为Times New Roman
+% \setmainfont{Palatino Linotype.ttf}
+% \setCJKmainfont{SimHei.ttf} 
+% \setCJKmainfont{PingFang SC} 
+\setCJKmainfont{Heiti SC}
+% \setCJKsansfont{Songti.ttf}
+% \setCJKmonofont{SimSun.ttf}
+\punctstyle{kaiming}
+% 偏好的几个字体, 可以根据需要自行加入字体ttf文件并调用
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}} % 重新定义 LaTeX 的 \emph{}(强调)命令,让它不再使用默认的"斜体"样式,而是改成使用 楷体(kaishu)来显示强调内容
+
+% 其它设置
+    % equation 公式编号设置
+        \makeatletter
+        \renewcommand{\theequation}{\thesection.\arabic{equation}}
+        \makeatother
+    % 脚注设置
+        \renewcommand\thefootnote{\ding{\numexpr171+\value{footnote}}}
+    % 参考文献引用设置
+        \bibliographystyle{unsrt}   % 设置参考文献引用格式为unsrt
+        \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}     % 自定义上角标式引用
+    % 文章序言设置
+        \newcommand{\cnabstractname}{序言}
+        \newenvironment{cnabstract}{%
+            \par\Large
+            \noindent\mbox{}\hfill{\bfseries \cnabstractname}\hfill\mbox{}\par
+            \vskip 2.5ex
+            }{\par\vskip 2.5ex}
+
+\usepackage{pdfpages}
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}}
+
+
+%改这里可以修改实验报告表头的信息
+\newcommand{\experiName}{温度测量}
+\newcommand{\supervisor}{赵同宪}
+\newcommand{\name}{黄浩桓}
+\newcommand{\studentNum}{2024K8009922005}
+\newcommand{\class}{1}
+\newcommand{\group}{06}
+\newcommand{\seat}{1}
+\newcommand{\dateYear}{2025}
+\newcommand{\dateMonth}{12}
+\newcommand{\dateDay}{29}
+\newcommand{\room}{西实204}
+\newcommand{\others}{$\square$}
+%% 如果是调课、补课, 改为: $\square$\hspace{-1em}$\surd$
+%% 否则, 请用: $\square$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 页眉页脚设置
+\usepackage{fancyhdr}   %宏包: 页眉页脚设置
+    \pagestyle{fancy}
+    \fancyhf{}
+    \cfoot{\thepage}
+    \renewcommand\headrulewidth{1pt}
+    \renewcommand\footrulewidth{0pt}
+    \rhead{\bfseries 分组序号: \class \ -\ \group -\ \seat}
+    \chead{ \experiName,\name, \studentNum}
+    \lhead{\dateYear .\dateMonth .\dateDay}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+
+\begin{center}
+    \LARGE \bf 《\, 基\, 础\, 物\, 理\, 实\, 验\, 》\, 实\, 验\, 报\, 告
+\end{center}
+
+\begin{center}
+    \noindent \emph{实验名称}\underline{\makebox[25em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[8em][c]{\supervisor}}\\
+    \emph{姓名}\underline{\makebox[6em][c]{\name}} 
+    % 如果名字比较长, 可以修改box的长度"6em"
+    \emph{学号}\underline{\makebox[10em][c]{\studentNum}}
+    \emph{分班分组及座号} \underline{\makebox[5em][c]{\class \ -\ \group \ -\ \seat }\emph{号}}\\
+    \emph{实验日期} \underline{\makebox[3em][c]{\dateYear}}\emph{年}
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{实验地点}\underline{{\makebox[5em][c]\room}}
+    \emph{调课/补课} \underline{\makebox[3em][c]{\others\ 是}}
+    \emph{成绩评定} \underline{\hspace{5em}}
+    {\noindent}
+    \rule[8pt]{17cm}{0.2em}
+\end{center}
+
+% 控制目录不换页
+\vspace{1cm}
+\setcounter{tocdepth}{2}  % 目录深度为 2(不显示 subsubsection)
+\noindent\begin{minipage}{\textwidth}\centering
+\tableofcontents\thispagestyle{plain} % 显示页码、页眉等
+\end{minipage}
+\newpage
+\section{实验目的}
+\begin{enumerate}
+    \item 用电位差计测热电偶的温差电动势. 
+    \item 用平衡电桥测热敏电阻和铜电阻的温度特性曲线. 
+    \item 设计非平衡电桥实现对热敏电阻的实时测量. 
+\end{enumerate}
+
+\section{实验仪器}
+\begin{itemize}
+    \item DHT-2型热学实验仪
+    \item DHQJ-5型教学用多功能电桥
+    \item UJ36a型携带式直流电位差计
+    \item 保温瓶
+    \item 导线
+    \item 冰水混合物
+\end{itemize}
+
+\section{实验原理}
+\subsection{用电位差计测热电偶的温差电动势}
+热电偶是由两种不同材料的金属丝的端点紧密接触组成的. 当两个接点温度不同时, 就会有直流电动势产生, 即温差电动势. 当组成热电偶的材料确定时, 两接点的温差与温差电动势之间存在以下近似关系式:
+\begin{equation}
+    E_x \approx \alpha (t - t_0)
+\end{equation}
+其中 $\alpha$ 被称为热温差系数, 在已知温差和温差电动势的情况下就可以计算出热温差系数. 
+
+\subsection{用平衡电桥测电阻的温度特性曲线}
+在温度不是很高时, 金属的电阻值可以视为随温度近似线性变化, 即:
+\begin{equation}
+    R_x = R_{x0} (1 + \alpha t)
+\end{equation}
+其中 $R_{x0}$ 是在 $t = 0^\circ C$ 时的电阻值. 通过在一系列温度下使用平衡电桥测量金属的电阻值, 可以绘制出金属的温度特性曲线并求得温度系数 $\alpha$. 
+
+对于半导体, 其电阻值可以用以下公式描述:
+\begin{equation}
+    R_T = A e^{B/T}
+\end{equation}
+这里 $A$ 是与材料性质和电阻器几何形状相关的常数, $B$ 是与材料半导体性质相关的常数, $T$ 是绝对温度. 对两边同时取自然对数后可得 $\ln R_T$ 与 $1/T$ 呈线性关系. 绘制这两者之间的线性关系图, 可以通过求解直线方程来计算出 $A$ 和 $B$ 的值. 
+
+\subsection{设计非平衡电桥实现对热敏电阻的实时测量}
+对于非平衡电桥, 假设电压表的内阻无穷大, 并忽略流过电压表的电流, 则 $U_0$ 满足以下关系:
+\begin{equation}
+    U_0 = \left(\frac{R_x}{R_1 + R_x} - \frac{R_1}{R_1 + R_3}\right) E
+\end{equation}
+将上式进行泰勒展开, 保留至二阶项, 得到:
+\begin{equation}
+    U_0 = U_{01} + U'_0 (T - T_1) + U''_0 (T - T_1)^2
+\end{equation}
+取 $T_1 = 40^\circ C$, 令 $U''_0 = 0$, 则有:
+\begin{equation}
+    R_x = \frac{B + 2T}{B - 2T} R_2
+\end{equation}
+因此, $U_0$ 可以表示为 $T$ 的线性表达式:
+\begin{equation}
+    U_0 = \lambda + m(t - t_1)
+\end{equation}
+并且有:
+\begin{gather}
+    E = \frac{4 B T_1^2}{4 T_1^2 - B^2} m, \quad R_2 = \frac{B - 2T}{B + 2T} R_x T_1 \\
+    \frac{R_1}{R_3} = \frac{2 B E}{(B + 2 T_1) E - 2 B \lambda} - 1
+\end{gather}
+通过上述公式可以计算出 $E$, $R_1$, $R_2$, $R_3$ 的值. 将电路中相应的值设置好后, 可以改变设定温度并观察测试电压, 进而根据公式计算出的测试电压来计算测试温度与实际温度之间的误差. 
+
+\section{实验内容}
+
+\subsection{用电位差计测热电偶的温差电动势}
+在室温下测量热电偶的温差电动势, 然后打开温控仪电源, 对热端加热, 在$30\si{\celsius}$到$50\si{\celsius}$的区间内每隔$5\si{\celsius}$进行一次测量并且记录数据. 
+
+\subsection{用平衡电桥测电阻的温度特性曲线}
+在室温下通过平衡电桥测量铜电阻与半导体电阻的电阻值, 然后在测量温差电动势的同时进行铜电阻与半导体电阻阻值的测量, 测量范围同上. 
+
+\subsection{设计非平衡电桥实现对热敏电阻的实时测量}
+在上一个实验中利用热敏电阻测量出来的数据计算出$A$与$B$, 根据已知的表头参数以及上述公式计算出$E$, $R_1$, $R_2$, $R_3$的值, 将温控仪温度调至40\si{\celsius}后, 微调$R_1$使得电压表电压趋近于-400mV, 随后在40\si{\celsius}到50\si{\celsius}的区间内以每2\si{\celsius}测量一次为间隔测量5组测试电压以及计算出测试温度与设定温度进行比较. 
+
+
+\section{实验数据及处理}
+\subsection{用电位差计测热电偶的温差电动势}
+保持冷端温度在$t_0 = 0\si{\celsius}$, 测量得到的热电偶温差电动势与温度的关系如表\ref{tab:thermocouple}所示
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|} 
+\hline
+温度$t(\si{\celsius})$  & 31.8  & 35.4  & 39.5  & 44.6  & 49.7   \\ 
+\hline
+电动势$E_x(\si{\milli\volt})$ & 1.038 & 1.156 & 1.302 & 1.524 & 1.644  \\
+\hline
+\end{tabular}
+\caption{用电位差计测热电偶的温差电动势}
+\label{tab:thermocouple}
+\end{table}
+
+对数据进行线性拟合, 得到的拟合直线如图\ref{fig:thermocouple}所示
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Figs/part1.pdf}
+    \caption{热电偶温差电动势与温度的关系}
+    \label{fig:thermocouple}
+\end{figure}
+拟合得到的热温差系数为 $\alpha = 0.035 \si{\milli\volt\per\celsius}$, 相关系数 $R^2 = 0.98$.
+实验精度较高, 误差较小, 说明实验结果较为可靠.
+
+
+\subsection{用平衡电桥测电阻的温度特性曲线}
+
+测量得到的铜电阻值和温度的关系如表\ref{tab:copper-resistor}所示
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|} 
+\hline
+温度$t(\si{\celsius})$ & 32.2 & 35.3 & 39.8 & 44.6 & 49.9  \\ 
+\hline
+电阻$R_x(\si{\ohm})$ & 55.9 & 56.7 & 57.7 & 58.9 & 59.8  \\
+\hline
+\end{tabular}
+\caption{铜电阻阻值随温度变化的关系}
+\label{tab:copper-resistor}
+\end{table}
+
+对数据进行线性拟合, 得到的拟合直线如图\ref{fig:copper-resistor}所示
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Figs/part2.pdf}
+    \caption{铜电阻阻值随温度变化的关系}
+    \label{fig:copper-resistor}
+\end{figure}
+拟合得到相关系数 $R^2 = 1.00$, 效果较好.
+\begin{equation}
+    R_x = 0.22t + 48.81 = 48.81(1 + 0.0045t) 
+\end{equation}
+由此得到铜的温度系数$\alpha = 4.5 \times 10^{-3}\si{\per\celsius}$, 
+这个值和参考值($4.29 \times 10^{-3}\si{\per\celsius}$)非常接近, 说明实验结果是比较准确的.
+
+测量得到的热敏电阻值和温度的关系如表\ref{tab:thermistor}所示
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|} 
+\hline
+温度$t(\si{\celsius})$ & 32.0 & 34.9 & 40.5 & 44.6 & 50.4  \\ 
+\hline
+电阻$R_x(\si{\ohm})$ & 1973.9 & 1744.8 & 1383.8 & 1183.6 & 945.8  \\
+\hline
+\end{tabular}
+\caption{热敏电阻阻值随温度变化的关系}
+\label{tab:thermistor}
+\end{table}
+
+对电阻阻值取对数后, 和倒数温度进行线性拟合, 如图\ref{fig:thermistor}所示
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Figs/part3.pdf}
+    \caption{热敏电阻阻值随温度变化的关系}
+    \label{fig:thermistor}
+\end{figure}
+这里我们采用 python 的 sklearn库 进行线性拟合, 得到的拟合直线为:
+\begin{equation}
+    \ln R_T = 3937.45 \times \frac{1}{T} - 5.32
+\end{equation}; 
+但实验室中我们使用的是 Excel 进行拟合, 得到的拟合直线为:
+\begin{equation}
+    \ln R_T = 3941.2 \times \frac{1}{T} - 5.33
+\end{equation}.
+二者实际上差距不大, 但为了与后续实验保持一致, 我们采用 Excel 拟合的结果.
+由此可以计算出 
+\[A = e^{-5.33} = 4.85 \times 10^{-3} \si{\ohm}, \quad B = 3941.2 \si{\kelvin}.\]
+
+
+并取$\lambda = -0.4\mathrm{V}$, $m = -0.01\si{\volt \per \celsius}$, 计算相关参数
+\begin{gather}
+    E = \dfrac{4 B T_1^2}{4 T_1^2 - B^2} m = 1.0200\text{V},\\
+    R_2 = \dfrac{B - 2T}{B + 2T} R_x T_1 = 1034.7\Omega,\\
+    \dfrac{R_1}{R_3} = \dfrac{2 B E}{(B + 2 T_1) E - 2 B \lambda} - 1 = 2.93 \times 10^{-2}.
+\end{gather}
+
+\subsubsection{设计非平衡电桥实现对热敏电阻的实时测量}
+根据上述参数调整非平衡电桥, 最终电阻取值为$R_1 = 29.2 \Omega$, $R_2 = 1044.7 \Omega$, $R_3 = 1000 \Omega$.
+由此测量$40\si{\celsius} \sim 50\si{\celsius}$的温度, 测量数据如表\ref{tab:thermistor-bridge}所示
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|} 
+\hline
+设定温度$t(\si{\celsius})$& 35.4 & 36.4 & 37.9 & 45.6 & 50.0  \\ 
+\hline
+测试电压$U_0(\si{\volt})$ & -0.353 & -0.364 & -0.380 & -0.456 & -0.499  \\ 
+\hline
+测试温度$(\si{\celsius})$ & 35.5 & 36.4 & 36.0 & 45.6 & 49.9  \\
+\hline
+\end{tabular}
+\caption{非平衡电桥实时测量热敏电阻的测试电压与测试温度}
+\label{tab:thermistor-bridge}
+\end{table}
+
+可以发线测试电压与测试温度之间的误差在$0.1\si{\celsius}$以内, 说明实验结果是比较准确的.
+\section{思考题}
+\paragraph{为什么在低温实验中常用四线式伏安法测温度, 而工业仪表中常用非平衡电桥测温度?}
+
+低温试验情况下所需要的测量精度较高, 导线电阻就不能被忽略. 四线式伏安法进
+通过使用四根导线来连接被测电阻, 其中两根用于施加电流, 另外两根用于测量电压.
+这种配置确保了电流通过的导线与电压测量的导线相互独立, 从而减少了因导线电阻引起的误差
+
+而工业生产中对于温度的精度要求不那么高, 而非平衡电桥法能够在较宽的温度范围内工作, 适合工业环境中的多种应用,
+并且相对于四线式伏安法, 非平衡电桥法的电路结构更加简单, 更加容易实现, 也更容易和现代数字化仪表进行连接.
+因此在工业生产中常用非平衡电桥测温度.
+
+\paragraph{工业仪表中使用的三线式非平衡电桥测温度是怎么消除引线电阻的？}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Figs/image.png} 
+    \caption{三线式非平衡电桥电路图}
+    \label{fig:three_wire_unbalanced_bridge}
+\end{figure}
+
+在图\ref{fig:three_wire_unbalanced_bridge}所示电路中, 三根粗细, 长短均相同的导线电阻为$r_1$, $r_2$, $r_3$
+与电阻$R_x$相连, 由于测量仪表电阻很大, 故$r_2$处电阻可以忽略, 而$r_1$与$r_3$与电桥的两臂相连, 
+这样就消除了引线电阻对测量的影响.
+
+\section{心得体会}
+本实验操作较为简单, 数据处理也比较直接, 但通过本次实验我加深了对热电偶、金属电阻和半导体电阻温度特性的理解,
+并且掌握了使用电位差计和平衡电桥测量温度相关参数的方法. 
+此外, 通过设计非平衡电桥实现对热敏电阻的实时测量, 我也学会了如何应用电桥原理进行实际测量.
+
+这部分实验用到的热学实验仪的温度在达到设定温度之后不会立刻停下, 
+而是会在温度超过几度后再回降到设定的温度
+有时候会在设定温度附近反复振荡
+这可能是由于虽然加热电流已经变成0,
+但是加热装置上仍有一定的余热导致温度继续上升
+实际实验的时候, 我们只需要在温度处在一个比较稳定的状态下就可以读取数值了, 
+不必非要等到温度达到设定温度再读取数值, 由此可以提高实验效率. 
+
+\section{附录}
+\includepdf[pages=-]{Figs/黄浩桓-温度测量-预习报告.pdf}
+\includepdf[pages=-]{Figs/黄浩桓-温度测量-数据.pdf}
+
+\end{document}

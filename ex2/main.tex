@@ -1,0 +1,643 @@
+% Template of basic phisics experiment 基于 article template, 在此基础上做修改
+% 设定文章编码类型, 正文字号为五号则 zihao=5, 正文字号为小四则 zihao=-4
+\documentclass[zihao=5, UTF8]{article}
+
+
+% 自定义宏定义
+\def\N{\mathbb{N}}
+\def\F{\mathbb{F}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\T{\mathbb{T}}
+\def\S{\mathbb{S}}
+\def\A{\mathbb{A}}
+\def\I{\mathscr{I}}
+\def\d{\mathrm{d}}
+\def\p{\partial}
+
+
+% 物理实验报告所需的其它宏包
+\usepackage{ulem}   % \uline 下划线支持
+
+% 导入基本宏包
+\usepackage[UTF8]{ctex}     % 设置文档为中文语言
+\usepackage[colorlinks, linkcolor=blue, anchorcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}  % 宏包: 自动生成超链接 (此宏包与标题中的数学环境冲突)
+% \usepackage{docmute}    % 宏包: 子文件导入时自动去除导言区, 用于主/子文件的写作方式, \include{./51单片机笔记}即可. 注: 启用此宏包会导致.tex文件capacity受限.
+\usepackage{amsmath}    % 宏包: 数学公式
+\usepackage{physics}
+\usepackage{bm}
+\usepackage{mathrsfs}   % 宏包: 提供更多数学符号
+\usepackage{amssymb}    % 宏包: 提供更多数学符号
+\usepackage{pifont}     % 宏包: 提供了特殊符号和字体
+\usepackage{extarrows}  % 宏包: 更多箭头符号
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{subfigure}
+
+\renewcommand{\dd}{\mathrm{d}}
+
+% 列表环境设置
+\usepackage{enumitem}   % 宏包: 列表环境设置
+    \setlist[enumerate]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \newlist{circledenum}{enumerate}{1} % 创建一个新的枚举环境
+    \setlist[circledenum,1]{
+        label=\protect\circled{\arabic*}, % 使用 \arabic* 来获取当前枚举计数器的值, 并用 \circled 包装它
+        ref=\arabic*, % 如果需要引用列表项, 这将决定引用格式(这里仍然使用数字)
+        itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em
+    }
+% 文章页面 margin 设置
+\usepackage[a4paper]{geometry}  % 宏包: 文章页面 margin 设置
+    \geometry{top=0.75in}
+    \geometry{bottom=0.75in}
+    \geometry{left=0.75in}
+    \geometry{right=0.75in}   % 设置上下左右页边距
+    \geometry{marginparwidth=1.75cm}    % 设置边注距离(注释、标记等)
+
+% 自定义数学环境
+\usepackage{amsthm} % 宏包: 数学环境配置
+% theorem-line 环境自定义
+    \newtheoremstyle{MyLineTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: }% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyLineTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{LineTheorem}{Theorem.\,}
+% theorem-block 环境自定义
+    \newtheoremstyle{MyBlockTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyBlockTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{BlockTheorem}[LineTheorem]{Theorem.\,} % 使用 LineTheorem 的计数器
+% definition 环境自定义
+    \newtheoremstyle{MySubsubsectionStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {0pt}% <space after theorem head>
+        {\textbf{#3}}% 设置标题内容顺序
+    \theoremstyle{MySubsubsectionStyle} % 应用自定义的定理样式
+    \newtheorem{definition}{}
+
+
+% 有色文本框及其设置
+\usepackage[dvipsnames,svgnames]{xcolor}    %设置插入的文本框颜色
+\usepackage[strict]{changepage}     % 提供一个 adjustwidth 环境
+\usepackage{framed}     % 实现方框效果
+    \definecolor{graybox_color}{rgb}{0.95,0.95,0.96} % 文本框颜色. 修改此行中的 rgb 数值即可改变方框纹颜色, 具体颜色的rgb数值可以在网站https://colordrop.io/ 中获得. (截止目前的尝试还没有成功过, 感觉单位不一样)(找到喜欢的颜色, 点击下方的小眼睛, 找到rgb值, 复制修改即可)
+    \newenvironment{graybox}{%
+    \def\FrameCommand{%
+    \hspace{1pt}%
+    {\color{gray}\small \vrule width 2pt}%
+    {\color{graybox_color}\vrule width 4pt}%
+    \colorbox{graybox_color}%
+    }%
+    \MakeFramed{\advance\hsize-\width\FrameRestore}%
+    \noindent\hspace{-4.55pt}% disable indenting first paragraph
+    \begin{adjustwidth}{}{7pt}%
+    \vspace{2pt}\vspace{2pt}%
+    }
+    {%
+    \vspace{2pt}\end{adjustwidth}\endMakeFramed%
+    }
+
+% 各级标题自定义设置
+\usepackage{titlesec}
+    % section标题自定义设置
+    \titleformat{\section}[hang]{\normalfont\huge\bfseries\centering}{第\,\thesection\,部分}{20pt}{}
+    % subsection标题自定义设置
+    \titleformat{\subsection}[hang]{\normalfont\Large\bfseries}{\,\thesubsection\,}{8pt}{}
+    % subsubsection标题自定义设置
+    \titleformat{\subsubsection}[hang]{\normalfont\large\bfseries}{\,\thesubsubsection\,}{6pt}{}
+
+% 外源代码插入设置
+\usepackage{matlab-prettifier}
+    \lstset{
+        style=Matlab-editor,  % 继承matlab代码颜色等
+    }
+\usepackage[most]{tcolorbox} % 引入tcolorbox包
+\usepackage{listings} % 引入listings包
+    \tcbuselibrary{listings, skins, breakable}
+    \lstdefinestyle{matlabstyle}{
+        language=Matlab,
+        basicstyle=\small,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        keepspaces=true,
+        numbers=left,
+        numbersep=15pt,
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        tabsize=2
+    }
+    \newtcblisting{matlablisting}{
+        arc=0pt,
+        top=0pt,
+        bottom=0pt,
+        left=1mm,
+        listing only,
+        listing style=matlabstyle,
+        breakable,
+        colback=white   % 选一个合适的颜色
+    }
+
+% table 支持
+\usepackage{booktabs}   % 宏包: 三线表
+\usepackage{tabularray} % 宏包: 表格排版
+\usepackage{longtable}  % 宏包: 长表格
+
+% figure 设置
+\usepackage{graphicx}  % 支持 jpg, png, eps, pdf 图片
+\usepackage{svg}       % 支持 svg 图片
+    \svgsetup{
+        % 指向 inkscape.exe 的路径
+        inkscapeexe = C:/aa_MySame/inkscape/bin/inkscape.exe,
+        % 一定程度上修复导入后图片文字溢出几何图形的问题
+        inkscapelatex = false
+    }
+
+
+% 图表进阶设置
+\usepackage{float}     % 图表位置浮动设置
+\usepackage{caption}    % 图注、表注
+    \captionsetup[figure]{name=图}
+    \captionsetup[table]{name=表}
+    \captionsetup{labelfont=bf, font=small}
+
+%% 文章默认字体设置
+%    \usepackage{fontspec}   % 宏包: 字体设置
+%        \setmainfont{SimSun}[
+%            BoldFont = SimHei, % 设置粗体字为黑体
+%            ItalicFont = KaiTi, % 设置斜体字为楷体
+%            BoldItalicFont = KaiTi % 设置粗斜体字为楷体
+%        ]
+%        %\setCJKmainfont[AutoFakeBold=3]{SimSun} % 设置加粗字体为 SimSun 族, AutoFakeBold 可以调整字体粗细
+\setmainfont{Times New Roman} % 设置英文字体为Times New Roman
+% \setmainfont{Palatino Linotype.ttf}
+% \setCJKmainfont{SimHei.ttf} 
+% \setCJKmainfont{PingFang SC} 
+\setCJKmainfont{Heiti SC}
+% \setCJKsansfont{Songti.ttf}
+% \setCJKmonofont{SimSun.ttf}
+\punctstyle{kaiming}
+% 偏好的几个字体, 可以根据需要自行加入字体ttf文件并调用
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}} % 重新定义 LaTeX 的 \emph{}(强调)命令,让它不再使用默认的"斜体"样式,而是改成使用 楷体(kaishu)来显示强调内容
+
+% 其它设置
+    % equation 公式编号设置
+        \makeatletter
+        \renewcommand{\theequation}{\thesection.\arabic{equation}}
+        \makeatother
+    % 脚注设置
+        \renewcommand\thefootnote{\ding{\numexpr171+\value{footnote}}}
+    % 参考文献引用设置
+        \bibliographystyle{unsrt}   % 设置参考文献引用格式为unsrt
+        \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}     % 自定义上角标式引用
+    % 文章序言设置
+        \newcommand{\cnabstractname}{序言}
+        \newenvironment{cnabstract}{%
+            \par\Large
+            \noindent\mbox{}\hfill{\bfseries \cnabstractname}\hfill\mbox{}\par
+            \vskip 2.5ex
+            }{\par\vskip 2.5ex}
+
+\usepackage{pdfpages}
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}}
+
+%改这里可以修改实验报告表头的信息
+\newcommand{\experiName}{分光仪器}
+\newcommand{\supervisor}{易栖如}
+\newcommand{\name}{黄浩桓}
+\newcommand{\studentNum}{2024K8009922005}
+\newcommand{\class}{1}
+\newcommand{\group}{06}
+\newcommand{\seat}{1}
+\newcommand{\dateYear}{2025}
+\newcommand{\dateMonth}{11}
+\newcommand{\dateDay}{10}
+\newcommand{\room}{西实203}
+\newcommand{\others}{$\square$}
+%% 如果是调课、补课, 改为: $\square$\hspace{-1em}$\surd$
+%% 否则, 请用: $\square$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 页眉页脚设置
+\usepackage{fancyhdr}   %宏包: 页眉页脚设置
+    \pagestyle{fancy}
+    \fancyhf{}
+    \cfoot{\thepage}
+    \renewcommand\headrulewidth{1pt}
+    \renewcommand\footrulewidth{0pt}
+    \rhead{\bfseries 分组序号: \class \ -\ \group -\ \seat}
+    \chead{ \experiName,\name, \studentNum}
+    \lhead{\dateYear .\dateMonth .\dateDay}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+
+\begin{center}
+    \LARGE \bf 《\, 基\, 础\, 物\, 理\, 实\, 验\, 》\, 实\, 验\, 报\, 告
+\end{center}
+
+\begin{center}
+    \noindent \emph{实验名称}\underline{\makebox[25em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[8em][c]{\supervisor}}\\
+    \emph{姓名}\underline{\makebox[6em][c]{\name}} 
+    % 如果名字比较长, 可以修改box的长度"6em"
+    \emph{学号}\underline{\makebox[10em][c]{\studentNum}}
+    \emph{分班分组及座号} \underline{\makebox[5em][c]{\class \ -\ \group \ -\ \seat }\emph{号}}\\
+    \emph{实验日期} \underline{\makebox[3em][c]{\dateYear}}\emph{年}
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{实验地点}\underline{{\makebox[5em][c]\room}}
+    \emph{调课/补课} \underline{\makebox[3em][c]{\others\ 是}}
+    \emph{成绩评定} \underline{\hspace{5em}}
+    {\noindent}
+    \rule[8pt]{17cm}{0.2em}
+\end{center}
+
+% 控制目录不换页
+\vspace{1cm}
+\setcounter{tocdepth}{3}  % 目录深度为 2(不显示 subsubsection)
+\noindent\begin{minipage}{\textwidth}\centering
+\tableofcontents\thispagestyle{plain} % 显示页码、页眉等
+\end{minipage}
+\newpage
+
+
+\section{实验目的}
+\begin{enumerate}
+  \item 掌握分光计的基本结构与调节方法;
+  \item 学习使用自准直法和反射法测量三棱镜顶角;
+  \item 掌握最小偏向角法测量三棱镜折射率;
+  \item 学习光栅常量的测量与未知波长的计算;
+  \item 观察光栅刻线数目与分辨本领的关系;
+  \item 学习使用数字光谱仪测量光谱.
+\end{enumerate}
+
+\section{实验仪器}
+分光计、汞灯、钠灯、三棱镜、光栅、数字光谱仪等.  
+
+\textbf{注意事项:}
+\begin{enumerate}
+  \item 光谱仪轻拿轻放,光纤易碎,可弯曲但不可折;
+  \item 汞灯、钠灯不可频繁通电或关闭.
+\end{enumerate}
+
+\section{实验原理简介}
+
+\subsection{三棱镜最小偏向角}
+棱镜是由透明介质制成的柱状物体,其截面一般为等腰三角形.当光线从一侧入射时发生折射,在另一侧射出时再折射.两次折射后,光线总偏折角为:
+\[
+\delta = (i_1 - i_2) + (i'_1 - i'_2) = (i_1 + i'_1) - (i_2 + i'_2)
+\]
+由几何关系(如图.~\ref{fig:lengjing}所示)有:
+\[
+\alpha = i_2 + i'_2,\quad
+\Rightarrow \delta = (i_1 + i'_1) - \alpha
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figs/lengjing.png}
+    \caption{棱镜及光路示意图}
+    \label{fig:lengjing}
+\end{figure}
+
+当棱镜顶角 $\alpha$ 与折射率 $n$ 确定后,偏折角 $\delta$ 随入射角变化.其存在最小值 $\delta_m$,即最小偏向角,对应条件为:
+\[
+i_1 = i'_1,\quad i_2 = i'_2
+\]
+此时三者关系满足:
+\[
+n = \frac{\sin\frac{(\delta_m+\alpha)}{2}}{\sin\frac{\alpha}{2}}
+\]
+
+\subsection{光栅原理}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figs/yanshe.png}
+    \caption{衍射光栅示意图}
+\end{figure}
+衍射光栅由大量均匀平行狭缝组成.平行光垂直入射时,相邻狭缝间的光程差为 $d\sin\theta$.干涉增强条件为:
+\[
+d\sin\theta = k\lambda,\quad k=0,\pm1,\pm2,\ldots
+\]
+若入射角为 $i$,则:
+\[
+d(\sin i - \sin\theta) = k\lambda
+\]
+光栅方程表明不同波长的光在不同角度方向出现衍射极大,从而在屏上形成谱线.  
+当光源含多种波长成分时,各级谱线按波长次序排列,可用于测定波长或光栅常数.
+
+\subsection{光栅光谱仪}
+光栅光谱仪利用光栅色散作用,将入射光分解成各波长成分.典型的 Czerny-Turner (C-T 型) 结构包括入射狭缝、反射镜 M1、凹面反射镜 M2、平面光栅 G、聚焦镜 M3 以及出射狭缝.不同波长光经衍射后聚焦于不同位置,通过旋转光栅可选取特定波长的单色光.
+
+\section{实验内容及数据处理}
+
+\subsection{分光计整体校准}
+\textbf{目的:} 
+\begin{enumerate}
+ \item 平行光管发射平行光, 望远镜接受平行光;
+ \item 二者光轴(及载物平台)都与中心转轴垂直;
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figs/fenhuaban.png}
+    \caption{分划板上的十字图像}
+    \label{fig:fenhuaban}
+\end{figure}
+
+\noindent 调节步骤:
+\begin{enumerate}
+  \item \textbf{粗调:} 调整望远镜和平行光管使其大致水平, 平台调平;
+  \item \textbf{望远镜调焦:} 先将平面反射镜紧贴在望远镜物镜前方, 粗调(细调)望远镜焦距至可以看到明亮清晰的绿色十字光斑, 且与分划板上的黑色叉丝没有时差: 此时望远镜已聚焦于无穷远;
+  \item \textbf{望远镜光轴垂直:} 调焦后绿色十字光斑不一定与分划板上方的叉丝交点重合. 设此时二者距离为 $d$. 为保证望远镜光轴与转轴垂直, 先调节载物台的调平螺丝使得二者距离缩小为 $\dfrac{d}{2}$, 再调节望远镜
+ 的仰角调节螺丝至重合. 随后旋转载物台 $180^ \circ$ 重复上述操作. 该方法逐次逼近可使望远镜光轴垂直于中心转轴;
+  \item \textbf{平行光管校准:} 移走反射镜,将望远镜正对平行光管. 打开平行光管的光源(钠灯). 将狭缝装置取消锁紧, 前后移动套管直到在望远镜中看到最清晰的狭缝像(调节宽度使之细而明亮),并且与分划板上的叉丝无视差(旋转装置使之竖直). 
+  此时,狭缝正好位于平行光管物镜的焦平面上,平行光管发出的是平行光. 然后, 调节平行光管的仰角调节螺丝,使竖直的狭缝像被望远镜分划板的中央水平叉丝平分. 至此调节完成.
+\end{enumerate}
+
+\subsection{测量三棱镜的基本参数}
+
+实验前需要放置与校正棱镜.   
+将三棱镜放在载物台上(三个顶点分别位于由载物台调平螺丝构成的三角形三边上). 这样,每个螺丝都可以独立调节棱镜的一个面. 
+转动载物台,使棱镜的\,AB\,面对准望远镜.利用"各半调节法"(只调节载物台螺丝、\textbf{不再动望远镜}),使从\,AB\,面反射回来的绿色十字像落在分划板的标准位置上. 
+对\,AC\,面重复上述操作. 反复几次,直到从 AB 和 AC 两个面反射回来的绿色十字像都能回到标准位置. 至此,棱镜的主截面与仪器中心转轴垂直.
+
+\subsubsection{自准直法测量三棱镜的顶角}
+自准直法:记录望远镜对准两反射面的游标读数,计算  
+  \[
+  A = 180^\circ - \frac{1}{2}|[(\theta_2-\theta_1)+(\theta_2'-\theta_1')]|
+  \]
+具体方法: 将望远镜对准 AB 面,使绿色十字像与分划板上方的叉丝重合,  记下两个游标的读数 $\theta_1, \theta_1'$. 再将望远镜对准 AC 面(我的操作: 固定载物台旋转望远镜),使绿色十字像再次与上方叉丝重合, 记下两个游标的读数$\theta_2, \theta'_2$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c} 
+\hline
+~  & 入射角$\theta_1$  & 入射角$\theta_1'$ & 入射角$\theta_2$ & 入射角$\theta_2'$ & $\alpha$(顶角) \\ 
+\hline
+1 & 201.42 & 21.42 & 321.35 & 141.37 & -\\
+\hline
+2 & 201.37 & 21.37 & 321.38 & 141.39 & -\\
+\hline
+平均值 & 201.40 & 21.40 & 321.37 & 141.38 & 60.03 \\
+\hline
+\end{tabular}
+\caption{测量三棱镜的顶角(自准直法)}
+\end{table}
+
+为了消除测角仪偏心误差(圆心与主轴旋转中心不完全重合造成的\,仪器旋转时刻度与游标之间\,存在的周期性误差), 采用双游标同时读数, 并取两游标读数的平均值作为最终读数仪器圆盘的刻度.
+最终得出顶角 $\alpha = 60.03^\circ$, 与实际形状非常接近.
+
+\subsubsection{测量最小偏向角与计算折射率}
+
+\paragraph{寻找入射光方向}
+首先移开三棱镜,使望远镜与平行光管成一直线,对准狭缝像,记录此时仪器上两个游标的读数
+\(\varphi_0,\,\varphi_0'\). 该位置即为入射光的方向.
+
+随后将三棱镜放回载物台,使入射光射向三棱镜的入射面 $AC$,并从另一面 $AB$ 射出.
+用肉眼在出射光的大致方向寻找彩色光谱(采用钠光黄线).
+
+\paragraph{精确确定最小偏向角位置}
+缓慢地向一个方向(例如顺时针)转动载物台,同时用望远镜跟踪观察出射的谱线.
+可以看到,谱线随载物台的转动而移动. 
+当谱线移动至某一极限位置后反向移动时,说明此刻光线的偏向角达到最小值.
+该位置即为 \emph{最小偏向角位置}.
+
+此时应使望远镜的叉丝精确对准该谱线(钠光黄线).
+为提高精度,需轻微往复转动载物台, 观察谱线反向运动的瞬间, 使叉丝始终对准谱线运动的"转折点",
+确保测量的正是最小偏向角.
+
+\paragraph{测量出射光方向}
+当望远镜精确对准处于最小偏向角位置的谱线时,记录仪器上两个游标的读数
+\(\varphi_1,\,\varphi_1'\).
+
+\paragraph{计算最小偏向角}
+最小偏向角 \(\delta_m\) 定义为入射光方向与出射光方向之间的夹角.  
+由两组游标读数可得
+\begin{equation}
+\label{eq:deltam}
+\delta_m = \frac{1}{2}\Big[\,(\varphi_1 - \varphi_0) + (\varphi_1' - \varphi_0')\,\Big].
+\end{equation}
+式中取两个游标读数的平均值, 原因同上.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c}
+\hline
+~ & 入射光方向$\beta_1$ & 入射光方向$\beta_1'$ & 出射光方向$\beta_2$ & 出射光方向$\beta_2'$ \\
+\hline
+1 & $148^\circ46'$    &  $328^\circ46'$ & $96^\circ37'$ & $276^\circ37'$ \\
+\hline
+2 & $96^\circ40'$ & $276^\circ40'$ & $46^\circ41'$ & $226^\circ41'$ \\
+\hline
+平均值 & $122^\circ43'$ & $302^\circ43'$ & $71^\circ39'$ & $251^\circ39'$ \\
+\hline
+\end{tabular}
+\caption{测量三棱镜的最小偏向角}
+\end{table}
+
+由 Eq.~\ref{eq:deltam} 可得最小偏向角
+\[
+\delta_m = 51^\circ04'.
+\]
+
+\paragraph{计算折射率}
+已知三棱镜的顶角为 \(A\),测得最小偏向角为 \(\delta_m\), 
+则根据几何光学关系,三棱镜材料的折射率为
+\begin{equation}
+\label{eq:n}
+n = \frac{\sin\left(\tfrac{A + \delta_m}{2}\right)}{\sin\left(\tfrac{A}{2}\right)}.
+\end{equation}
+使用钠光(波长 \(\lambda = 589.3\,\mathrm{nm}\))或汞灯单色光,
+代入测得的 \(A\) 与 \(\delta_m\) 即可求得玻璃材料的折射率
+
+\[
+n = \frac{\sin \left( \frac{60^\circ 03' + 51^\circ 04'}{2}\right)}{\sin \frac{60^\circ 03'}{2}} \approx 1.65.
+\]
+
+\subsection{测量光栅基本参数}
+实验前先调节光栅:   
+通过自准直法(只调节载物台螺丝, \textbf{不移动望远镜的俯仰螺丝}) 使光栅平面垂直于望远镜光轴,调节刻痕方向使左右衍射谱线等高.  
+
+\paragraph{基本方法} 对称法测量衍射角 $\theta$: 
+采用对称法测量 $\pm k$ 级谱线角度差,取一半为衍射角 $\theta$. 
+光栅方程:
+\[
+d\sin\theta = k\lambda
+\]
+已知 $\lambda$ 可求 $d$,已知 $d$ 可求未知波长 $\lambda$ .
+
+\subsubsection{计算光栅常数$d$}
+测量汞灯绿光($\lambda = 546.1 \, \mathrm{nm}$)的一级衍射角来计算光栅常数$d$.
+
+首先将望远镜精确对准中央零级亮纹(最亮、最宽的白色亮线),使狭缝像与分划板的竖直叉丝重合.记录两个游标的读数
+\[
+\theta_0 = 197^\circ 13', \theta_0' = 18^\circ 10'.
+\]
+然后将望远镜向左右两侧转动, 分别对准一级衍射亮纹(绿色), 记录游标读数如下表:
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline 
+~ & 汞灯绿线$\Psi-1$游标$1$ & 汞灯绿线$\Psi-1$游标$2$ & 汞灯绿线$\Psi1$游标$1$ & 汞灯绿线$\Psi-1$游标$2$ \\
+\hline
+1 & $207^\circ30'$ & $27^\circ31'$ & $188^\circ35'$ & $8^\circ37'$ \\
+\hline
+2 & $207^\circ29'$ & $27^\circ30'$ & $188^\circ38'$ & $8^\circ37'$ \\
+\hline
+3 & $207^\circ30'$ & $27^\circ30'$ & $188^\circ36'$ & $8^\circ37'$ \\
+\hline
+平均值 & $207^\circ30'$ & $27^\circ30'$ & $188^\circ36'$ & $8^\circ37'$ \\
+\hline
+\end{tabular}
+\caption{测量汞灯绿光一级衍射角}
+\end{table}
+则
+\[
+\Phi_{\text{左}} = 10^\circ17',\quad
+\Phi_{\text{左}}' = 9^\circ20', \quad
+\Phi_{\text{右}} = 8^\circ37',\quad
+\Phi_{\text{右}}' = 9^\circ33',
+\] 夹角
+\[
+\Phi = \frac{1}{4} \left( \Phi_{\text{左}} + \Phi_{\text{左}}' + \Phi_{\text{右}} + \Phi_{\text{右}}' \right) = 9^\circ26',
+\]
+一级衍射角
+\[
+\theta = 2 \Phi = 18^\circ 52',
+\] 最终得出
+\[
+d = \sin \theta / \lambda = \frac{\sin 18^\circ 52'}{546.1 \unit{nm}} \approx 178 \unit{nm}.
+\]
+\subsubsection{计算光波波长} \label{sec:wavelength}
+\paragraph{汞灯黄光1}
+记录游标读数如下表:
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline 
+~ & 汞灯黄1线$\Psi-1$游标$1$ & 汞灯黄1线$\Psi-1$游标$2$ & 汞灯黄1线$\Psi1$游标$1$ & 汞灯黄1线$\Psi-1$游标$2$ \\
+\hline
+1 & $208^\circ0'$ & $28^\circ0'$ & $188^\circ5'$ & $8^\circ6'$ \\
+\hline
+2 & $208^\circ1'$ & $28^\circ2'$ & $188^\circ5'$ & $8^\circ5'$ \\
+\hline
+3 & $208^\circ3'$ & $28^\circ1'$ & $188^\circ4'$ & $8^\circ5'$ \\
+\hline
+平均值 & $208^\circ1'$ & $28^\circ1'$ & $188^\circ5'$ & $8^\circ5'$ \\
+\hline
+\end{tabular}
+\caption{测量汞灯黄光1一级衍射角}
+\end{table}
+则
+\[
+\Phi_{\text{左}} = 10^\circ48',\quad
+\Phi_{\text{左}}' = 9^\circ51', \quad
+\Phi_{\text{右}} = 9^\circ8',\quad
+\Phi_{\text{右}}' = 10^\circ5',
+\] 夹角
+\[
+\Phi = \frac{1}{4} \left( \Phi_{\text{左}} + \Phi_{\text{左}}' + \Phi_{\text{右}} + \Phi_{\text{右}}' \right) = 9^\circ58',
+\]
+一级衍射角
+\[
+\theta = 2 \Phi = 19^\circ 56',
+\] 最终得出
+\[
+\lambda_{\text{黄1}} = d \sin \theta = 178 \unit{nm} \times \sin 19^\circ56' \approx 605 \unit{nm}.
+\]
+
+\paragraph{汞灯黄光2}
+记录游标读数如下表:
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline 
+~ & 汞灯黄2线$\Psi-1$游标$1$ & 汞灯黄2线$\Psi-1$游标$2$ & 汞灯黄2线$\Psi1$游标$1$ & 汞灯黄2线$\Psi-1$游标$2$ \\
+\hline
+1 & $208^\circ6'$ & $28^\circ6'$ & $188^\circ1'$ & $8^\circ1'$ \\
+\hline
+2 & $208^\circ7'$ & $28^\circ6'$ & $188^\circ0'$ & $8^\circ0'$ \\
+\hline
+3 & $208^\circ6'$ & $28^\circ8'$ & $188^\circ0'$ & $8^\circ0'$ \\
+\hline
+平均值 & $208^\circ6'$ & $28^\circ6'$ & $188^\circ0'$ & $8^\circ0'$ \\
+\hline
+\end{tabular}
+\caption{测量汞灯黄光2一级衍射角}
+\end{table}
+则
+\[
+\Phi_{\text{左}} = 10^\circ53',\quad
+\Phi_{\text{左}}' = 9^\circ56', \quad
+\Phi_{\text{右}} = 9^\circ13',\quad
+\Phi_{\text{右}}' = 10^\circ10',
+\] 夹角
+\[
+\Phi = \frac{1}{4} \left( \Phi_{\text{左}} + \Phi_{\text{左}}' + \Phi_{\text{右}} + \Phi_{\text{右}}' \right) = 10^\circ3',
+\]
+一级衍射角
+\[
+\theta = 2 \Phi = 20^\circ 6',
+\] 最终得出
+\[
+\lambda_{\text{黄2}} = d \sin \theta = 178 \unit{nm} \times \sin 20^\circ6' \approx 607 \unit{nm}.
+\]
+
+\subsection{数字光谱仪}
+连接便携数字光谱仪并打开 \texttt{SpectraSmart} 软件, 设定积分时间测量光谱.
+记录汞灯光谱, 结果如图.~\ref{fig:spectrum}(图中光强较低, 可能是探头位置未对准光源所致)所示
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Figs/spectrum.jpg}
+    \caption{汞灯光谱}
+    \label{fig:spectrum}
+\end{figure}
+移动鼠标可直接读数: $\lambda_{\text{绿}} = 546.06 \unit{nm}$, $\lambda_{\text{黄1}} = 576.95 \unit{nm}$, $\lambda_{\text{黄2}} = 579.09 \unit{nm}$.
+
+与Sec.~\ref{sec:wavelength} 中测得的波长相比, 误差
+\[
+d_{\text{黄1}} = \frac{605-577}{605} \approx 4.6 \%, \quad d_{\text{黄2}} = \frac{607-579}{607} \approx 4.6 \%.
+\]
+在接受范围内.
+
+\section{实验总结与心得体会}
+
+本实验通过分光计的校准、三棱镜最小偏向角法及光栅衍射法,测得三棱镜的顶角、折射率以及汞灯多条谱线的波长.实验结果与理论值基本符合,误差均在可接受范围内,说明仪器调节与读数过程总体正确.误差的主要来源包括:分光计偏心差、谱线亮度不足造成的读数不稳定、以及载物台和望远镜在微调过程中产生的机械松动.
+
+通过实验,我深刻体会到光学仪器对操作细致性的要求.分光计的对光、调焦和读数过程必须耐心细致,稍有碰撞或桌面振动,就可能使绿色十字光斑与分划板叉丝脱离重合,需要重新调节.此外,寻找最小偏向角时,必须缓慢转动载物台并多次反复确认谱线的"转折点",才能保证数据精度.
+
+本实验不仅让我掌握了分光计和光栅光谱仪的使用方法,也加深了对光学测角原理、最小偏向条件及衍射方程的理解.实践证明,良好的实验习惯与耐心的操作是获得高精度光学测量结果的关键.
+
+
+\section{附录}
+\includepdf[pages=-]{Figs/黄浩桓-分光仪器-数据.pdf}
+\includepdf[pages=-]{Figs/黄浩桓-分光仪器-预习报告.pdf}
+
+\end{document}

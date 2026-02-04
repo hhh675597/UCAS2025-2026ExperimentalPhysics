@@ -1,0 +1,503 @@
+% Template of basic phisics experiment 基于 article template, 在此基础上做修改
+% 设定文章编码类型, 正文字号为五号则 zihao=5, 正文字号为小四则 zihao=-4
+\documentclass[zihao=5, UTF8]{article}
+
+
+% 自定义宏定义
+\def\N{\mathbb{N}}
+\def\F{\mathbb{F}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\T{\mathbb{T}}
+\def\S{\mathbb{S}}
+\def\A{\mathbb{A}}
+\def\I{\mathscr{I}}
+\def\d{\mathrm{d}}
+\def\p{\partial}
+
+
+% 物理实验报告所需的其它宏包
+\usepackage{ulem}   % \uline 下划线支持
+
+% 导入基本宏包
+\usepackage[UTF8]{ctex}     % 设置文档为中文语言
+\usepackage[colorlinks, linkcolor=blue, anchorcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}  % 宏包: 自动生成超链接 (此宏包与标题中的数学环境冲突)
+% \usepackage{docmute}    % 宏包: 子文件导入时自动去除导言区, 用于主/子文件的写作方式, \include{./51单片机笔记}即可. 注: 启用此宏包会导致.tex文件capacity受限.
+\usepackage{amsmath}    % 宏包: 数学公式
+\usepackage{physics}
+\usepackage{bm}
+\usepackage{mathrsfs}   % 宏包: 提供更多数学符号
+\usepackage{amssymb}    % 宏包: 提供更多数学符号
+\usepackage{pifont}     % 宏包: 提供了特殊符号和字体
+\usepackage{extarrows}  % 宏包: 更多箭头符号
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{subfigure}
+
+\renewcommand{\dd}{\mathrm{d}}
+
+% 列表环境设置
+\usepackage{enumitem}   % 宏包: 列表环境设置
+    \setlist[enumerate]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \newlist{circledenum}{enumerate}{1} % 创建一个新的枚举环境
+    \setlist[circledenum,1]{
+        label=\protect\circled{\arabic*}, % 使用 \arabic* 来获取当前枚举计数器的值, 并用 \circled 包装它
+        ref=\arabic*, % 如果需要引用列表项, 这将决定引用格式(这里仍然使用数字)
+        itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em
+    }
+% 文章页面 margin 设置
+\usepackage[a4paper]{geometry}  % 宏包: 文章页面 margin 设置
+    \geometry{top=0.75in}
+    \geometry{bottom=0.75in}
+    \geometry{left=0.75in}
+    \geometry{right=0.75in}   % 设置上下左右页边距
+    \geometry{marginparwidth=1.75cm}    % 设置边注距离(注释、标记等)
+
+% 自定义数学环境
+\usepackage{amsthm} % 宏包: 数学环境配置
+% theorem-line 环境自定义
+    \newtheoremstyle{MyLineTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: }% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyLineTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{LineTheorem}{Theorem.\,}
+% theorem-block 环境自定义
+    \newtheoremstyle{MyBlockTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyBlockTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{BlockTheorem}[LineTheorem]{Theorem.\,} % 使用 LineTheorem 的计数器
+% definition 环境自定义
+    \newtheoremstyle{MySubsubsectionStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {0pt}% <space after theorem head>
+        {\textbf{#3}}% 设置标题内容顺序
+    \theoremstyle{MySubsubsectionStyle} % 应用自定义的定理样式
+    \newtheorem{definition}{}
+
+
+% 有色文本框及其设置
+\usepackage[dvipsnames,svgnames]{xcolor}    %设置插入的文本框颜色
+\usepackage[strict]{changepage}     % 提供一个 adjustwidth 环境
+\usepackage{framed}     % 实现方框效果
+    \definecolor{graybox_color}{rgb}{0.95,0.95,0.96} % 文本框颜色. 修改此行中的 rgb 数值即可改变方框纹颜色, 具体颜色的rgb数值可以在网站https://colordrop.io/ 中获得. (截止目前的尝试还没有成功过, 感觉单位不一样)(找到喜欢的颜色, 点击下方的小眼睛, 找到rgb值, 复制修改即可)
+    \newenvironment{graybox}{%
+    \def\FrameCommand{%
+    \hspace{1pt}%
+    {\color{gray}\small \vrule width 2pt}%
+    {\color{graybox_color}\vrule width 4pt}%
+    \colorbox{graybox_color}%
+    }%
+    \MakeFramed{\advance\hsize-\width\FrameRestore}%
+    \noindent\hspace{-4.55pt}% disable indenting first paragraph
+    \begin{adjustwidth}{}{7pt}%
+    \vspace{2pt}\vspace{2pt}%
+    }
+    {%
+    \vspace{2pt}\end{adjustwidth}\endMakeFramed%
+    }
+
+% 各级标题自定义设置
+\usepackage{titlesec}
+    % section标题自定义设置
+    \titleformat{\section}[hang]{\normalfont\huge\bfseries\centering}{第\,\thesection\,部分}{20pt}{}
+    % subsection标题自定义设置
+    \titleformat{\subsection}[hang]{\normalfont\Large\bfseries}{\,\thesubsection\,}{8pt}{}
+    % subsubsection标题自定义设置
+    \titleformat{\subsubsection}[hang]{\normalfont\large\bfseries}{\,\thesubsubsection\,}{6pt}{}
+
+% 外源代码插入设置
+\usepackage{matlab-prettifier}
+    \lstset{
+        style=Matlab-editor,  % 继承matlab代码颜色等
+    }
+\usepackage[most]{tcolorbox} % 引入tcolorbox包
+\usepackage{listings} % 引入listings包
+    \tcbuselibrary{listings, skins, breakable}
+    \lstdefinestyle{matlabstyle}{
+        language=Matlab,
+        basicstyle=\small,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        keepspaces=true,
+        numbers=left,
+        numbersep=15pt,
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        tabsize=2
+    }
+    \newtcblisting{matlablisting}{
+        arc=0pt,
+        top=0pt,
+        bottom=0pt,
+        left=1mm,
+        listing only,
+        listing style=matlabstyle,
+        breakable,
+        colback=white   % 选一个合适的颜色
+    }
+
+% table 支持
+\usepackage{booktabs}   % 宏包: 三线表
+\usepackage{tabularray} % 宏包: 表格排版
+\usepackage{longtable}  % 宏包: 长表格
+
+% figure 设置
+\usepackage{graphicx}  % 支持 jpg, png, eps, pdf 图片
+\usepackage{svg}       % 支持 svg 图片
+    \svgsetup{
+        % 指向 inkscape.exe 的路径
+        inkscapeexe = C:/aa_MySame/inkscape/bin/inkscape.exe,
+        % 一定程度上修复导入后图片文字溢出几何图形的问题
+        inkscapelatex = false
+    }
+
+
+% 图表进阶设置
+\usepackage{float}     % 图表位置浮动设置
+\usepackage{caption}    % 图注、表注
+    \captionsetup[figure]{name=图}
+    \captionsetup[table]{name=表}
+    \captionsetup{labelfont=bf, font=small}
+
+%% 文章默认字体设置
+%    \usepackage{fontspec}   % 宏包: 字体设置
+%        \setmainfont{SimSun}[
+%            BoldFont = SimHei, % 设置粗体字为黑体
+%            ItalicFont = KaiTi, % 设置斜体字为楷体
+%            BoldItalicFont = KaiTi % 设置粗斜体字为楷体
+%        ]
+%        %\setCJKmainfont[AutoFakeBold=3]{SimSun} % 设置加粗字体为 SimSun 族, AutoFakeBold 可以调整字体粗细
+\setmainfont{Times New Roman} % 设置英文字体为Times New Roman
+% \setmainfont{Palatino Linotype.ttf}
+% \setCJKmainfont{SimHei.ttf} 
+% \setCJKmainfont{PingFang SC} 
+\setCJKmainfont{Heiti SC}
+% \setCJKsansfont{Songti.ttf}
+% \setCJKmonofont{SimSun.ttf}
+\punctstyle{kaiming}
+% 偏好的几个字体, 可以根据需要自行加入字体ttf文件并调用
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}} % 重新定义 LaTeX 的 \emph{}(强调)命令,让它不再使用默认的"斜体"样式,而是改成使用 楷体(kaishu)来显示强调内容
+
+% 其它设置
+    % equation 公式编号设置
+        \makeatletter
+        \renewcommand{\theequation}{\thesection.\arabic{equation}}
+        \makeatother
+    % 脚注设置
+        \renewcommand\thefootnote{\ding{\numexpr171+\value{footnote}}}
+    % 参考文献引用设置
+        \bibliographystyle{unsrt}   % 设置参考文献引用格式为unsrt
+        \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}     % 自定义上角标式引用
+    % 文章序言设置
+        \newcommand{\cnabstractname}{序言}
+        \newenvironment{cnabstract}{%
+            \par\Large
+            \noindent\mbox{}\hfill{\bfseries \cnabstractname}\hfill\mbox{}\par
+            \vskip 2.5ex
+            }{\par\vskip 2.5ex}
+
+\usepackage{pdfpages}
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}}
+
+
+%改这里可以修改实验报告表头的信息
+\newcommand{\experiName}{密立根油滴与粘滞实验}
+\newcommand{\supervisor}{张凯轩}
+\newcommand{\name}{黄浩桓}
+\newcommand{\studentNum}{2024K8009922005}
+\newcommand{\class}{1}
+\newcommand{\group}{06}
+\newcommand{\seat}{1}
+\newcommand{\dateYear}{2026}
+\newcommand{\dateMonth}{1}
+\newcommand{\dateDay}{12}
+\newcommand{\room}{西实208}
+\newcommand{\others}{$\square$}
+%% 如果是调课、补课, 改为: $\square$\hspace{-1em}$\surd$
+%% 否则, 请用: $\square$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 页眉页脚设置
+\usepackage{fancyhdr}   %宏包: 页眉页脚设置
+    \pagestyle{fancy}
+    \fancyhf{}
+    \cfoot{\thepage}
+    \renewcommand\headrulewidth{1pt}
+    \renewcommand\footrulewidth{0pt}
+    \rhead{\bfseries 分组序号: \class \ -\ \group -\ \seat}
+    \chead{ \experiName,\name, \studentNum}
+    \lhead{\dateYear .\dateMonth .\dateDay}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+
+\begin{center}
+    \LARGE \bf 《\, 基\, 础\, 物\, 理\, 实\, 验\, 》\, 实\, 验\, 报\, 告
+\end{center}
+
+\begin{center}
+    \noindent \emph{实验名称}\underline{\makebox[25em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[8em][c]{\supervisor}}\\
+    \emph{姓名}\underline{\makebox[6em][c]{\name}} 
+    % 如果名字比较长, 可以修改box的长度"6em"
+    \emph{学号}\underline{\makebox[10em][c]{\studentNum}}
+    \emph{分班分组及座号} \underline{\makebox[5em][c]{\class \ -\ \group \ -\ \seat }\emph{号}}\\
+    \emph{实验日期} \underline{\makebox[3em][c]{\dateYear}}\emph{年}
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{实验地点}\underline{{\makebox[5em][c]\room}}
+    \emph{调课/补课} \underline{\makebox[3em][c]{\others\ 是}}
+    \emph{成绩评定} \underline{\hspace{5em}}
+    {\noindent}
+    \rule[8pt]{17cm}{0.2em}
+\end{center}
+
+% 控制目录不换页
+\vspace{1cm}
+\setcounter{tocdepth}{2}  % 目录深度为 2(不显示 subsubsection)
+\noindent\begin{minipage}{\textwidth}\centering
+\tableofcontents\thispagestyle{plain} % 显示页码、页眉等
+\end{minipage}
+\newpage
+\section{密立根油滴实验}
+
+\subsection{实验目的}
+\begin{enumerate}
+    \item 通过密立根油滴实验的设计,体会将微观量转化为宏观量进行测量的方法.
+    \item 验证电荷的不连续性,并测量基本电荷的电量.
+    \item 通过仪器调整、油滴选择及数据处理等过程,培养严谨的科学实验态度.
+    \item 了解CCD光学成像系统的工作原理.
+\end{enumerate}
+
+\subsection{实验原理(平衡法)}
+\begin{itemize}
+    \item \textbf{力学平衡:} 在两平行极板间喷入带电油滴,调节电压 $U$,使油滴受到的静电力 $qE$ 与重力 $mg$ 平衡,满足关系式 $mg = q\frac{U}{d}$($d$ 为极板间距).
+    \item \textbf{质量测量(斯托克斯定律):} 撤去电压,油滴在重力作用下加速下落,受空气阻力作用达到匀速 $v_f$.根据斯托克斯定律 $6\pi\eta r v_f = mg$ 及质量公式 $m=\frac{4}{3}\pi r^3 \rho$,可推导出油滴半径 $r$ 和质量 $m$.
+    \item \textbf{粘滞系数修正:} 对于微小油滴,需对空气粘滞系数 $\eta$ 进行修正,修正公式为 $\eta' = \frac{\eta}{1+\frac{b}{pr}}$.
+    \item \textbf{电荷量计算:} 结合平衡条件与修正后的下落参数,计算油滴电荷量 $q$ 的公式为:
+    \begin{equation}
+    q = \frac{18\pi}{\sqrt{2\rho g}} \left[\frac{\eta l}{t_f (1+\frac{b}{pr})}\right]^{\frac{3}{2}} \frac{d}{U}
+    \end{equation}
+    其中 $l$ 为下落距离,$t_f$ 为下落时间.
+\end{itemize}
+
+\subsection{实验内容(平衡法)}
+\begin{enumerate}
+    \item \textbf{准备与选油滴:} 开启电源进入"工作"状态,喷入油雾,选取大小适中、成像清晰的油滴,仔细调节平衡电压使其静止在起始格线上.
+    \item \textbf{下落测量:} 切换至"0V"状态,极板接地,油滴下落.当油滴经过开始标记时按下"开始"计时,到达结束标记时按下"结束"停止计时,系统自动记录时间 $t_f$ 和电压 $U$.
+    \item \textbf{回升与重平衡:} 按"提升"键将油滴拉回至起始线上方,再切换回"平衡"状态使其静止.
+    \item \textbf{重复测量:} 对同一油滴重复上述步骤5次,按"确认"键获取该油滴的测量结果(平均电荷量).
+    \item \textbf{数据验证:} 重复选取不同油滴进行测量,利用倒验法验证电荷的不连续性及基本电荷值.
+\end{enumerate}
+
+\subsection{实验数据及处理}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{c|cc|cc|cc|cc|cc}
+\hline
+\multirow{2}{*}{序号} 
+& \multicolumn{2}{c|}{1} 
+& \multicolumn{2}{c|}{2} 
+& \multicolumn{2}{c|}{3} 
+& \multicolumn{2}{c|}{4} 
+& \multicolumn{2}{c}{5} \\
+\cline{2-11}
+& V & T & V & T & V & T & V & T & V & T \\
+\hline
+1 & 108 & 5.38 & 131 & 15.59 & 203 & 14.63 & 280 & 3.83 & 343 & 11.11 \\
+2 & 108 & 5.35 & 131 & 15.00 & 203 & 14.75 & 280 & 3.92 & 343 & 10.82 \\
+3 & 108 & 5.53 & 131 & 15.62 & 203 & 14.34 & 280 & 3.80 & 343 & 10.72 \\
+4 & 108 & 5.35 & 131 & 15.47 & 203 & 14.39 & 280 & 3.76 & 343 & 10.66 \\
+5 & 108 & 5.51 & 131 & 15.53 & 203 & 13.63 & 280 & 3.86 & 343 & 10.65 \\
+\hline
+平均 & 108 & 5.42 & 131 & 15.44 & 203 & 14.54 & 280 & 3.83 & 343 & 10.79 \\
+\hline
+$q$ & \multicolumn{2}{c|}{$6.9633\times10^{-18}$}
+    & \multicolumn{2}{c|}{$1.1365\times10^{-18}$}
+    & \multicolumn{2}{c|}{$8.0543\times10^{-19}$}
+    & \multicolumn{2}{c|}{$4.5745\times10^{-18}$}
+    & \multicolumn{2}{c}{$7.5778\times10^{-19}$} \\
+\hline
+$N=\left[\frac{q}{e}\right]$ & \multicolumn{2}{c|}{44} 
+    & \multicolumn{2}{c|}{7} 
+    & \multicolumn{2}{c|}{5} 
+    & \multicolumn{2}{c|}{29} 
+    & \multicolumn{2}{c}{5} \\
+\hline
+$\frac{q}{N}$ & \multicolumn{2}{c|}{$1.582\times10^{-19}$} 
+    & \multicolumn{2}{c|}{$1.624\times10^{-19}$} 
+    & \multicolumn{2}{c|}{$1.611\times10^{-19}$} 
+    & \multicolumn{2}{c|}{$1.578\times10^{-19}$} 
+    & \multicolumn{2}{c}{$1.516\times10^{-19}$} \\
+\hline
+\end{tabular}
+\caption{油滴测量数据及计算结果}
+\label{tab:oil_droplet_data}
+\end{table}
+由表中数据可得
+\[
+e_\text{avg} = \frac{1}{5}\sum_{i=1}^{5}\frac{q_i}{N_i} = 1.582\times10^{-19} \text{C},
+\]
+相对不确定度
+\[
+E = \frac{|e_\text{avg} - e_\text{理论}|}{e_\text{理论}} = 1.2 \%.
+\]
+相对不确定度较小,说明实验结果较为准确.
+由表~\ref{tab:oil_droplet_data} 可见, 实际上只有第2,3,5组数据的$q$较为接近理论值$e$的整数倍, 其他两组带电量太大导致误差增大.
+这是选取油滴时未能严格控制其大小和带电量的结果.
+
+\subsection{心得体会}
+实验装置高度集成化, 仅需观察监视器和按动按钮即可, 操作相对简便; 但要想获得准确的数据,仍需细心调节各项参数.
+通过本次实验,我感受到量子化概念在微观物理中的体现.实验过程中,捕捉并平衡细小的油滴需要极大的耐心,尤其是对电压的微调和下落时间的精确测量,让我体会到了实验物理学家在探索基础常数时的艰辛与严谨.
+
+\subsection{思考题}
+
+\paragraph{对实验结果造成影响的主要因素有哪些?}
+\begin{itemize}
+    \item \textbf{油滴密度的变化}:环境温度的波动会改变油的密度 $\rho$ 和空气密度 $\rho_a$,从而影响浮力计算的准确性.
+    \item \textbf{布朗运动}:对于质量极小的油滴,分子的随机碰撞会导致油滴路径剧烈抖动,增加时间测量的随机误差.
+    \item \textbf{油滴的挥发}:若油滴在测量过程中发生质量亏损,其受力平衡会随之改变,导致计算出的电荷量不准确.
+    \item \textbf{计时误差}:手动计时的反应偏差对运动速度较快的油滴影响显著,是主要的系统误差来源.
+\end{itemize}
+
+\paragraph{若平行极板不水平, 对测量有何影响?}
+若极板不水平,电场力 $F_e$ 与重力 $mg$ 不在同一直线上.这会导致油滴在水平方向产生加速度或分速度,使其运动轨迹偏离竖直方向,从而导致根据竖直运动公式计算出的电荷量 $q$ 产生系统偏差.
+
+\paragraph{如何选择合适的油滴进行测量?}
+\begin{itemize}
+    \item \textbf{大小适中}:通常选择平衡电压在 $100\text{V} \sim 300\text{V}$、下落 $1.6\text{mm}$ 耗时约 $10\text{s} \sim 20\text{s}$ 的油滴.过大的油滴下落过快,计时误差大;过小的油滴受布朗运动干扰严重.
+    \item \textbf{带电量适中}:优先选择带电量较少(即基元电荷倍数较小)的油滴,这样在后续数据分析中更容易识别和归纳出基元电荷 $e$.
+\end{itemize}
+
+\paragraph{实验上怎么操作才能保证油滴做匀速运动?}
+\begin{itemize}
+    \item \textbf{预留缓冲距离}:在开始计时前,应让油滴预先运动一段微小距离,确保其已达到受力平衡后的收尾速度.
+    \item \textbf{保持气压稳定}:确保测量室密封,避免外界气流进入对油滴造成额外的流体干扰.
+\end{itemize}
+
+\paragraph{对油滴进行跟踪测量时, 为什么有时油滴逐渐变得模糊?}
+\begin{itemize}
+    \item \textbf{位置漂移}:油滴在水平方向的微量位移使其偏离了显微镜的焦平面. 这是主要原因.
+    \item \textbf{物理变化}:油滴的挥发导致半径 $r$ 减小,改变了光线的散射效果;或者实验室内照明光强度的波动影响了成像的对比度.
+\end{itemize}
+
+\section{粘滞实验}
+\subsection{实验原理}
+\begin{itemize}
+    \item \textbf{落球法原理:} 小球在静止液体中下落受重力、浮力和粘滞阻力作用.当达到匀速(平衡速度 $v_0$)时,三力平衡.根据斯托克斯定律 $F=3\pi\eta v d$,导出粘滞系数公式:
+    \begin{equation}
+    \eta=\frac{(\rho-\rho_{0})gd^{2}}{18v_{0}}
+    \end{equation}
+    其中 $\rho$ 为小球密度,$\rho_0$ 为液体密度,$d$ 为小球直径,$g$ 为重力加速度.
+    
+    \item \textbf{修正公式:} 考虑到容器壁对流体的阻滞效应(有限宽广度修正),实际计算公式为:
+    \begin{equation}
+    \eta=\frac{(\rho-\rho_{0})gd^{2}}{18v_{0}(1+2.4~d/D)}
+    \end{equation}
+    其中 $D$ 为玻璃管直径.若雷诺数 $Re$ 较大($0.1 < Re < 1$),还需进行惯性力修正(奥西思-果尔斯公式一级修正).
+\end{itemize}
+
+\subsection{实验内容与步骤}
+\begin{enumerate}
+    \item \textbf{准备与测量几何量:} 连接仪器,设定实验温度.使用千分尺测量小球直径 $d$(本次试验中我们使用了直径 $1\text{mm}$ 的小球, 且忽略该测量过程直接使用标称值).
+    \item \textbf{控温与平衡:} 启动温控系统,达到设定温度后恒温 $6 \sim 10$ 分钟.利用磁力棒上下移动搅拌液体以确保管内温度均匀.
+    \item \textbf{下落测速:} 将小球从漏斗中心释放,使其沿管轴线竖直下落.测量小球经过上下刻度线(间距 $L=0.2\text{m}$)的时间 $t$,计算平衡速度 $v_0 = L/t$.
+    \item \textbf{多点测量与计算:} 选取 7 个不同温度点重复上述步骤.利用修正公式计算各温度下的粘滞系数 $\eta$,填入数据表.
+    \item \textbf{数据分析:} 将测量值与标准值对比计算误差,并绘制粘滞系数随温度变化的 $\eta - T$ 曲线.
+    \item \textbf{整理:} 实验结束后,用磁铁取出小球并复原仪器.
+\end{enumerate}
+
+\subsection{实验数据及处理}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccc}
+\toprule
+\textbf{温度} & \multicolumn{5}{c}{\textbf{时间 (s)}} & \textbf{平均时间} & \textbf{速度} & \textbf{粘度 $\eta$} & \textbf{标准值} \\
+($^\circ$C) & $t_1$ & $t_2$ & $t_3$ & $t_4$ & $t_5$ & $\bar{t}$ (s) & $v_0$ (m/s) & (Pa$\cdot$s) & (Pa$\cdot$s) \\
+\midrule
+25 & 35.09 & 34.94 & 34.86 & 34.44 & 35.52 & 34.97 & 0.0057 & 0.597 & 0.621 \\
+30 & 24.06 & 23.86 & 24.02 & 23.95 & 24.17 & 24.01 & 0.0083 & 0.410 & 0.451 \\
+35 & 17.95 & 17.36 & 18.10 & 17.60 & 17.85 & 17.77 & 0.0113 & 0.303 & 0.312 \\
+40 & 12.83 & 12.26 & 12.88 & 12.93 & 12.61 & 12.70 & 0.0157 & 0.217 & 0.231 \\
+45 & 10.03 & 10.10 & 10.11 & 10.08 & 10.05 & 10.07 & 0.0199 & 0.172 & 0.172 \\
+50 & 7.62 & 7.68 & 7.84 & 7.70 & 7.49 & 7.67 & 0.0261 & 0.131 & 0.126 \\
+55 & 6.21 & 6.13 & 5.99 & 6.15 & 6.01 & 6.10 & 0.0328 & 0.104 & 0.098 \\
+\bottomrule
+\end{tabular}
+\caption{粘滞系数测定实验数据处理表}
+\label{tab:viscosity_data}
+\end{table}
+7个温度点的相对误差分别为 $3.9\%$, $9.1\%$, $2.9\%$, $6.1\%$, $0.0\%$, $4.0\%$, $6.1\%$.
+误差较大的原因可能是由于读数误差和记时的反应误差很大, 以至每个温度点做5次实验后取平均值仍然无法有效减小误差.
+此外,温度控制不够精准, 以及小球下落过程中未能完全沿中心轴线下落, 也会对结果产生一定影响.
+
+粘度随温度的变化关系如图~\ref{fig:viscosity_temp} 所示, 得出 $R^2=0.90$说明粘度与温度具有较强的相关性, 符合预期的物理规律.
+\begin{figure}[H]
+    \centering 
+    \includegraphics[width=0.7\textwidth]{Figs/part2.pdf}
+    \caption{粘滞系数随温度变化关系图} 
+    \label{fig:viscosity_temp}
+\end{figure}
+
+\subsection{心得体会}
+七个温度需要测量但实际只有五台仪器, 这需要小组成员之间良好的沟通协调与合作;
+粘滞系数的测量让我对流体动力学有了直观的认识.实验中不仅要关注小球下落的匀速性,还要严格控制液体温度, 说明宏观物理参数对环境条件具有强依赖性;
+每次只能从瓶中用镊子取出小球, 小球的强磁性使得操作较为繁杂, 即便如此也不能用手拿或者从桌子上捡, 否则会影响实验结果.
+
+\subsection{思考题}
+
+\paragraph{斯托克斯定律的适用条件是什么? 实验中如何判断这些条件是否得到满足?}
+\begin{itemize}
+    \item \textbf{适用条件}:液体无限广阔、介质均匀、小球为刚体且表面光滑、运动速度极慢(雷诺数 $Re \ll 1$).
+    \item \textbf{判断方法}:通过测量数据计算雷诺数 $Re = \frac{\rho v d}{\eta}$,验证其是否远小于 $1$;同时观察小球轨迹是否平稳,无明显的涡流形成.
+\end{itemize}
+
+\paragraph{小球下落速度过快, 可能对粘滞系数的测量结果产生什么影响?}
+速度过快会导致雷诺数增大,流体阻力不再与速度的一次方成正比.此时流体实际阻力大于斯托克斯公式的理论值,导致最终计算得到的粘滞系数 $\eta$ 偏大.
+另一方面下落速度过快会产生较大的测量误差,因为计时器的响应时间和人的反应时间相对于下落时间的比例增大,从而影响实验结果的准确性.
+
+\paragraph{为什么要等待液体温度达到平衡后再开始测量?如果温度未稳定就进行实验, 会对粘滞系数的测量带来怎样的误差?}
+液体的粘滞系数对温度极其敏感(通常随温度升高显著下降).若温度未稳定,液体内部可能存在对流干扰,且温度计显示的数值不能准确代表小球运动轨迹上的实时环境温度,导致实验结果出现较大系统偏差且缺乏可重复性.
+
+\paragraph{在测量小球下落速度时, 为什么要强调小球必须沿中心竖直下落? 如果玻璃管倾斜, 会对实验结果造成什么影响?}
+\begin{itemize}
+    \item \textbf{边界效应修正}:落球法的计算公式包含了针对管壁阻碍作用的修正系数,该系数基于小球在中心轴线运动的假设.
+    \item \textbf{倾斜影响}:若玻璃管倾斜或小球偏离中心,小球会受到不对称的侧壁阻力,甚至贴壁.这将使阻力显著增大,导致测得的下落速度偏小,最终算出的粘滞系数 $\eta$ 偏大.
+\end{itemize}
+
+\section{附录}
+\includepdf[pages=-]{Figs/黄浩桓-粘滞-数据.pdf}
+\includepdf[pages=-]{Figs/黄浩桓-粘滞-预习报告.pdf}
+\end{document}

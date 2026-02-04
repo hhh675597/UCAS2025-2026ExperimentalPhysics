@@ -1,0 +1,1209 @@
+% Template of basic phisics experiment 基于 article template, 在此基础上做修改
+% 设定文章编码类型, 正文字号为五号则 zihao=5, 正文字号为小四则 zihao=-4
+\documentclass[zihao=5, UTF8]{article}
+
+
+% 自定义宏定义
+\def\N{\mathbb{N}}
+\def\F{\mathbb{F}}
+\def\Z{\mathbb{Z}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\C{\mathbb{C}}
+\def\T{\mathbb{T}}
+\def\S{\mathbb{S}}
+\def\A{\mathbb{A}}
+\def\I{\mathscr{I}}
+\def\d{\mathrm{d}}
+\def\p{\partial}
+
+
+% 物理实验报告所需的其它宏包
+\usepackage{ulem}   % \uline 下划线支持
+
+% 导入基本宏包
+\usepackage[UTF8]{ctex}     % 设置文档为中文语言
+\usepackage[colorlinks, linkcolor=blue, anchorcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}  % 宏包: 自动生成超链接 (此宏包与标题中的数学环境冲突)
+% \usepackage{docmute}    % 宏包: 子文件导入时自动去除导言区, 用于主/子文件的写作方式, \include{./51单片机笔记}即可. 注: 启用此宏包会导致.tex文件capacity受限.
+\usepackage{amsmath}    % 宏包: 数学公式
+\usepackage{physics}
+\usepackage{bm}
+\usepackage{mathrsfs}   % 宏包: 提供更多数学符号
+\usepackage{amssymb}    % 宏包: 提供更多数学符号
+\usepackage{pifont}     % 宏包: 提供了特殊符号和字体
+\usepackage{extarrows}  % 宏包: 更多箭头符号
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{subfigure}
+
+\renewcommand{\dd}{\mathrm{d}}
+
+% 列表环境设置
+\usepackage{enumitem}   % 宏包: 列表环境设置
+    \setlist[enumerate]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em}
+    \newlist{circledenum}{enumerate}{1} % 创建一个新的枚举环境
+    \setlist[circledenum,1]{
+        label=\protect\circled{\arabic*}, % 使用 \arabic* 来获取当前枚举计数器的值, 并用 \circled 包装它
+        ref=\arabic*, % 如果需要引用列表项, 这将决定引用格式(这里仍然使用数字)
+        itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, leftmargin=3.5em
+    }
+% 文章页面 margin 设置
+\usepackage[a4paper]{geometry}  % 宏包: 文章页面 margin 设置
+    \geometry{top=0.75in}
+    \geometry{bottom=0.75in}
+    \geometry{left=0.75in}
+    \geometry{right=0.75in}   % 设置上下左右页边距
+    \geometry{marginparwidth=1.75cm}    % 设置边注距离(注释、标记等)
+
+% 自定义数学环境
+\usepackage{amsthm} % 宏包: 数学环境配置
+% theorem-line 环境自定义
+    \newtheoremstyle{MyLineTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: }% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyLineTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{LineTheorem}{Theorem.\,}
+% theorem-block 环境自定义
+    \newtheoremstyle{MyBlockTheoremStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {.5em}% <space after theorem head>
+        {\textbf{#1}\thmnumber{#2}\ \ (\,\textbf{#3}\,)}% 设置标题内容顺序
+    \theoremstyle{MyBlockTheoremStyle} % 应用自定义的定理样式
+    \newtheorem{BlockTheorem}[LineTheorem]{Theorem.\,} % 使用 LineTheorem 的计数器
+% definition 环境自定义
+    \newtheoremstyle{MySubsubsectionStyle}% <name>
+        {11pt}% <space above>
+        {11pt}% <space below>
+        {}% <body font> 使用默认正文字体
+        {}% <indent amount>
+        {\bfseries}% <theorem head font> 设置标题项为加粗
+        {: \\ \indent}% <punctuation after theorem head>
+        {0pt}% <space after theorem head>
+        {\textbf{#3}}% 设置标题内容顺序
+    \theoremstyle{MySubsubsectionStyle} % 应用自定义的定理样式
+    \newtheorem{definition}{}
+
+
+% 有色文本框及其设置
+\usepackage[dvipsnames,svgnames]{xcolor}    %设置插入的文本框颜色
+\usepackage[strict]{changepage}     % 提供一个 adjustwidth 环境
+\usepackage{framed}     % 实现方框效果
+    \definecolor{graybox_color}{rgb}{0.95,0.95,0.96} % 文本框颜色. 修改此行中的 rgb 数值即可改变方框纹颜色, 具体颜色的rgb数值可以在网站https://colordrop.io/ 中获得. (截止目前的尝试还没有成功过, 感觉单位不一样)(找到喜欢的颜色, 点击下方的小眼睛, 找到rgb值, 复制修改即可)
+    \newenvironment{graybox}{%
+    \def\FrameCommand{%
+    \hspace{1pt}%
+    {\color{gray}\small \vrule width 2pt}%
+    {\color{graybox_color}\vrule width 4pt}%
+    \colorbox{graybox_color}%
+    }%
+    \MakeFramed{\advance\hsize-\width\FrameRestore}%
+    \noindent\hspace{-4.55pt}% disable indenting first paragraph
+    \begin{adjustwidth}{}{7pt}%
+    \vspace{2pt}\vspace{2pt}%
+    }
+    {%
+    \vspace{2pt}\end{adjustwidth}\endMakeFramed%
+    }
+
+% 各级标题自定义设置
+\usepackage{titlesec}
+    % section标题自定义设置
+    \titleformat{\section}[hang]{\normalfont\huge\bfseries\centering}{第\,\thesection\,部分}{20pt}{}
+    % subsection标题自定义设置
+    \titleformat{\subsection}[hang]{\normalfont\Large\bfseries}{\,\thesubsection\,}{8pt}{}
+    % subsubsection标题自定义设置
+    \titleformat{\subsubsection}[hang]{\normalfont\large\bfseries}{\,\thesubsubsection\,}{6pt}{}
+
+% 外源代码插入设置
+\usepackage{matlab-prettifier}
+    \lstset{
+        style=Matlab-editor,  % 继承matlab代码颜色等
+    }
+\usepackage[most]{tcolorbox} % 引入tcolorbox包
+\usepackage{listings} % 引入listings包
+    \tcbuselibrary{listings, skins, breakable}
+    \lstdefinestyle{matlabstyle}{
+        language=Matlab,
+        basicstyle=\small,
+        breakatwhitespace=false,
+        breaklines=true,
+        captionpos=b,
+        keepspaces=true,
+        numbers=left,
+        numbersep=15pt,
+        showspaces=false,
+        showstringspaces=false,
+        showtabs=false,
+        tabsize=2
+    }
+    \newtcblisting{matlablisting}{
+        arc=0pt,
+        top=0pt,
+        bottom=0pt,
+        left=1mm,
+        listing only,
+        listing style=matlabstyle,
+        breakable,
+        colback=white   % 选一个合适的颜色
+    }
+
+% table 支持
+\usepackage{booktabs}   % 宏包: 三线表
+\usepackage{tabularray} % 宏包: 表格排版
+\usepackage{longtable}  % 宏包: 长表格
+
+% figure 设置
+\usepackage{graphicx}  % 支持 jpg, png, eps, pdf 图片
+\usepackage{svg}       % 支持 svg 图片
+    \svgsetup{
+        % 指向 inkscape.exe 的路径
+        inkscapeexe = C:/aa_MySame/inkscape/bin/inkscape.exe,
+        % 一定程度上修复导入后图片文字溢出几何图形的问题
+        inkscapelatex = false
+    }
+
+
+% 图表进阶设置
+\usepackage{float}     % 图表位置浮动设置
+\usepackage{caption}    % 图注、表注
+    \captionsetup[figure]{name=图}
+    \captionsetup[table]{name=表}
+    \captionsetup{labelfont=bf, font=small}
+
+%% 文章默认字体设置
+%    \usepackage{fontspec}   % 宏包: 字体设置
+%        \setmainfont{SimSun}[
+%            BoldFont = SimHei, % 设置粗体字为黑体
+%            ItalicFont = KaiTi, % 设置斜体字为楷体
+%            BoldItalicFont = KaiTi % 设置粗斜体字为楷体
+%        ]
+%        %\setCJKmainfont[AutoFakeBold=3]{SimSun} % 设置加粗字体为 SimSun 族, AutoFakeBold 可以调整字体粗细
+\setmainfont{Times New Roman} % 设置英文字体为Times New Roman
+% \setmainfont{Palatino Linotype.ttf}
+% \setCJKmainfont{SimHei.ttf} 
+% \setCJKmainfont{PingFang SC} 
+\setCJKmainfont{Heiti SC}
+% \setCJKsansfont{Songti.ttf}
+% \setCJKmonofont{SimSun.ttf}
+\punctstyle{kaiming}
+% 偏好的几个字体, 可以根据需要自行加入字体ttf文件并调用
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}} % 重新定义 LaTeX 的 \emph{}(强调)命令,让它不再使用默认的"斜体"样式,而是改成使用 楷体(kaishu)来显示强调内容
+
+% 其它设置
+    % equation 公式编号设置
+        \makeatletter
+        \renewcommand{\theequation}{\thesection.\arabic{equation}}
+        \makeatother
+    % 脚注设置
+        \renewcommand\thefootnote{\ding{\numexpr171+\value{footnote}}}
+    % 参考文献引用设置
+        \bibliographystyle{unsrt}   % 设置参考文献引用格式为unsrt
+        \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}     % 自定义上角标式引用
+    % 文章序言设置
+        \newcommand{\cnabstractname}{序言}
+        \newenvironment{cnabstract}{%
+            \par\Large
+            \noindent\mbox{}\hfill{\bfseries \cnabstractname}\hfill\mbox{}\par
+            \vskip 2.5ex
+            }{\par\vskip 2.5ex}
+
+\usepackage{pdfpages}
+
+\renewcommand{\emph}[1]{\begin{kaishu}#1\end{kaishu}}
+
+
+%改这里可以修改实验报告表头的信息
+\newcommand{\experiName}{光电探测}
+\newcommand{\supervisor}{刘荣鹃}
+\newcommand{\name}{黄浩桓}
+\newcommand{\studentNum}{2024K8009922005}
+\newcommand{\class}{1}
+\newcommand{\group}{06}
+\newcommand{\seat}{1}
+\newcommand{\dateYear}{2025}
+\newcommand{\dateMonth}{12}
+\newcommand{\dateDay}{22}
+\newcommand{\room}{西实206}
+\newcommand{\others}{$\square$}
+%% 如果是调课、补课, 改为: $\square$\hspace{-1em}$\surd$
+%% 否则, 请用: $\square$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% 页眉页脚设置
+\usepackage{fancyhdr}   %宏包: 页眉页脚设置
+    \pagestyle{fancy}
+    \fancyhf{}
+    \cfoot{\thepage}
+    \renewcommand\headrulewidth{1pt}
+    \renewcommand\footrulewidth{0pt}
+    \rhead{\bfseries 分组序号: \class \ -\ \group -\ \seat}
+    \chead{ \experiName,\name, \studentNum}
+    \lhead{\dateYear .\dateMonth .\dateDay}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+
+\begin{center}
+    \LARGE \bf 《\, 基\, 础\, 物\, 理\, 实\, 验\, 》\, 实\, 验\, 报\, 告
+\end{center}
+
+\begin{center}
+    \noindent \emph{实验名称}\underline{\makebox[25em][c]{\experiName}}
+    \emph{指导教师}\underline{\makebox[8em][c]{\supervisor}}\\
+    \emph{姓名}\underline{\makebox[6em][c]{\name}} 
+    % 如果名字比较长, 可以修改box的长度"6em"
+    \emph{学号}\underline{\makebox[10em][c]{\studentNum}}
+    \emph{分班分组及座号} \underline{\makebox[5em][c]{\class \ -\ \group \ -\ \seat }\emph{号}}\\
+    \emph{实验日期} \underline{\makebox[3em][c]{\dateYear}}\emph{年}
+    \underline{\makebox[2em][c]{\dateMonth}}\emph{月}
+    \underline{\makebox[2em][c]{\dateDay}}\emph{日}
+    \emph{实验地点}\underline{{\makebox[5em][c]\room}}
+    \emph{调课/补课} \underline{\makebox[3em][c]{\others\ 是}}
+    \emph{成绩评定} \underline{\hspace{5em}}
+    {\noindent}
+    \rule[8pt]{17cm}{0.2em}
+\end{center}
+
+% 控制目录不换页
+\vspace{1cm}
+\setcounter{tocdepth}{2}  % 目录深度为 2(不显示 subsubsection)
+\noindent\begin{minipage}{\textwidth}\centering
+\tableofcontents\thispagestyle{plain} % 显示页码、页眉等
+\end{minipage}
+\newpage
+
+
+\section{实验目的}
+
+\begin{enumerate}
+    \item 理解硅光电池的工作原理,明确光生伏特效应的物理过程及 PN 结在光电转换中的作用;
+    \item 掌握硅光电池在无光照时的二极管伏安特性,以及光照强度不变时的负载特性测量方法;
+    \item 学会通过实验数据计算硅光电池的短路电流 ($I_{\text{sc}}$)、开路电压 ($U_{\text{oc}}$)、最大功率 ($P_m$) 及填充因子 ($\text{FF}$),理解这些参数的物理意义.
+    \item 掌握实验数据的拟合与分析方法
+\end{enumerate}
+
+
+\section{仪器用具}
+\begin{figure}[H]
+    \centering
+    \subfigure[实验机箱图]{
+        \includegraphics[width=7.5cm]{Figs/mianban.png}}
+    \hspace{0.5in}
+    \subfigure[机箱开盖图]{
+        \includegraphics[width=7.5cm]{Figs/kaigai.png}}
+    \hspace{0.5in}
+\end{figure}
+本实验采用FD-SBC-B 型硅光电池特性测试实验仪,如上图所示,配套设备包括实验连接线,仪器核心结构与技术指标如下:
+\begin{enumerate}
+\item 仪器核心结构
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.2\textwidth}|p{0.7\textwidth}|}
+        \hline
+        \textbf{部件名称} & \textbf{功能说明} \\
+        \hline
+        光源模块 & 射灯型结构,提供实验所需的可变强度光源,光源位置可通过支架与导轨调节. \\
+        \hline
+        硅光电池盒 & 内置硅光电池与光功率计,用于接收光照并测量光强,通过滑块固定在导轨上,可调节与光源的距离. \\
+        \hline
+        电路模块 & 包含稳压电源(0-9.0V)、变阻器(0-100kΩ)、取样电阻(1Ω、10Ω、100Ω)、三位半数字电压表,用于电路供电、负载调节与电学参数测量. \\
+        \hline
+        导轨与支架 & 固定光源与硅光电池盒,保证两者光路对齐,且相对距离可精确调整. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\item 主要技术指标
+
+\begin{enumerate}
+    \item \textbf{光源}:工作电压 0-6.5V,工作电流 0-2.5A,光强随工作电压变化,可通过光功率计实时测量;
+    
+    \item \textbf{数字电压表}:双重程设计,电压测量量程 0-20V(分辨率 0.1V),光强测量量程 0-200mV/mW(分辨率 0.1mV/mW);
+    
+    \item \textbf{变阻器}:调节范围 0-100kΩ,用于改变硅光电池的外接负载电阻;
+    
+    \item \textbf{稳压电源}:输出电压 0-9.0V,为硅光电池反向偏压电路或光源供电,输出稳定;
+    
+    \item \textbf{硅光电池}:核心为 PN 结结构,无光照时表现为二极管特性,光照时产生光生电流,主要应用于可见光(400-700纳米)和部分近红外光(700-1100纳米)波长范围.
+\end{enumerate}
+\end{enumerate}
+
+
+\section{实验原理}
+\begin{enumerate}
+\item 硅光电池的工作机制 —— 光生伏特效应\\
+硅光电池的核心是半导体$ PN $结.当光照射到$ PN $结表面时,若入射光子能量大于半导体材料的禁带宽度,光子会被半导体吸收,激发价带中的电子跃迁到导带,同时在价带中产生空穴,形成电子 - 空穴对,如图~\ref{fig:e-}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/e-.png}
+    \caption{半导体材料形成电子-空穴对示意图}
+    \label{fig:e-}
+\end{figure}
+在$ PN $结内建电场的作用下,光生电子会向$N$区漂移,光生空穴会向$ P $区漂移,最终在$ PN $结两端形成稳定的电势差(光生电动势),如图~\ref{fig:pn}所示.若外接负载,回路中会产生光生电流,实现光能到电能的转换,图~\ref{fig:guiguang}为硅光电池的示意图.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/pn.png}
+        \caption{PN结光伏效应及光电池符号}
+        \label{fig:pn}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/guiguang.png}
+        \caption{硅光电池结构示意图}
+        \label{fig:guiguang}
+    \end{minipage}
+\end{figure}
+\item 无光照时的伏安特性(二极管特性) \\
+无光照时,硅光电池的$ PN $结无额外光生载流子,其电学特性与普通二极管一致,电流-电压\((I-U)\)关系遵循理想$ PN $结方程:
+\[ I_d = I_0 \cdot \left( e^{\frac{eU}{nkT}} - 1 \right) \]
+其中:
+\begin{itemize}
+    \item \(I_d\):二极管总电流;
+    \item \(I_0\):反向饱和电流(与半导体材料、温度相关);
+    \item \(U\):$PN $结两端的正向偏压;
+    \item \(e\):电子电荷量(\(e = 1.602 \times 10^{-19} \, \mathrm{C}\));
+    \item \(n\):理想因子(硅材料通常 \(n = 1 \sim 2\),反映 PN 结的非理想程度);
+    \item \(k\):玻尔兹曼常量(\(k = 1.38 \times 10^{-23} \, \mathrm{J/K}\));
+    \item \(T\):热力学温度(单位:K).
+\end{itemize}
+二极管的主要特点是单向导电性,其伏安特性如图~\ref{fig:diode_iv}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/diode_iv.png}
+    \caption{二极管伏安特性曲线}
+    \label{fig:diode_iv}
+\end{figure}
+当正向和反向偏压较小时,电流都较小.当正向偏压加大到某一数值 \( U_D \) 时,正向电流急剧增大,呈指数增长,此时 $e^{\frac{eU}{nkT}} >> 1$ ,方程可简化为:
+\[ I_d \approx I_0 \cdot e^{\frac{eU}{nkT}} \]
+伏安曲线趋近为一条直线,将此段直线反向延长与横轴相交,交点 \( U_D \) 称为正向导通阈值电压.
+
+当反向偏压较大时,电流趋近极限值 \( I_s \),在反向电压超过某一数值 \( U_B \) 时,反向电流急剧增大,这种情况称为击穿,\( U_B \) 为反向击穿电压.
+\item 光照时的输出特性与关键参数\\
+光照条件下,硅光电池的净输出电流 $I$ 为光生电流 $I_{ph}$ 与二极管暗电流 $I_d$ 的差值:
+
+\[
+I = I_{ph} - I_d = I_{ph} - I_0 \left[ e^{\frac{U e}{n k T}} - 1 \right]
+\]
+
+由于光生电流 $I_{ph}$ 远大于反向饱和电流 $I_0$,方程中的"$1$"可忽略.
+\begin{enumerate}
+    \item 短路电流与开路电压\\
+    \paragraph{短路电流 ($I_{sc}$):}
+    当硅光电池输出端短路($U = 0$)时,净输出电流等于光生电流,即
+    \[
+    I_{sc} = I_{ph}
+    \]
+    $I_{sc}$ 与光照强度近似成正比,是反映硅光电池光电转换能力的关键参数.
+    
+    \paragraph{开路电压 ($U_{oc}$):}
+    当硅光电池输出端开路($I = 0$)时,PN 结两端的电势差即为 $U_{oc}$.此时光生电流与暗电流抵消,代入 $I = 0$ 可推得:
+    \[
+    U_{oc} = \frac{n k T}{e} \cdot \ln \left( \frac{I_{ph}}{I_0} + 1 \right) \approx \frac{n k T}{e} \cdot \ln \left( \frac{I_{ph}}{I_0} \right)
+    \]
+    随光照强度对数增长,增长速率远慢于$I_{SC}$ ,变化曲线如图~\ref{fig:Uoc_Isc}所示:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Figs/Uoc_Isc.png}
+        \caption{硅光电池开路电压和短路电路与入射光强的关系曲线}
+        \label{fig:Uoc_Isc}
+    \end{figure}
+    \item  伏安特性\\
+    在一定的光照下,硅光电池外接上不同的负载电阻 \( R_L \) 时, 就会有一组 \( I \)、\( U \) 与之对应,可得硅光电池的伏安特性曲线,如图~\ref{fig:guangzhao_iv}所示. 伏安特性曲线由两部分组成:
+    \begin{itemize}
+        \item \textbf{无偏工作状态}:光电流随负载电阻变化很大;
+        \item \textbf{反偏工作状态}:光电流与偏压、负载电阻几乎无关(在很大动态范围内).
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Figs/guangzhao_iv.png}
+        \caption{硅光电池的光照伏安特性}
+        \label{fig:guangzhao_iv}
+    \end{figure}
+    在一定光照下,伏安特性曲线在纵轴上的截距为开路电压 \( U_{OC} \), 在横轴上的截距为短路电流 \( I_{SC} \).
+    \item 负载特性与最大输出功率\\
+    当硅光电池外接负载电阻 \( R_L \) 时,输出电压 \( U = IR_L \),输出功率 \( P = UI = I^{2}R_L \).随着 \( R_L \) 增大,输出电压 \( U \) 逐渐趋近于 \( U_{OC} \),输出电流 \( I \) 逐渐趋近于 0,输出功率先增大后减小,如图~\ref{fig:unk},\ref{fig:output_power}所示,存在一个最大输出功率 \( P_m \),对应此时的负载电阻称为最佳负载电阻 \( R_m \),对应电压 \( U_m \) 与电流 \( I_m \) 满足 \( P_m = U_mI_m \).
+    \begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/unk.png}
+        \caption{某光电池的光照伏安特性曲线}
+        \label{fig:unk}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figs/output_power.png}
+        \caption{硅光电池输出功率随负载电阻变化曲线}
+        \label{fig:output_power}
+    \end{minipage}
+    \end{figure}
+    \item 填充因子\\
+    填充因子是衡量硅光电池输出特性优劣的核心指标,定义为最大输出功率与"开路电压 $\times$ 短路电流"的比值:
+    \(
+    FF = \frac{P_m}{U_{OC} \cdot I_{SC}}
+    \)
+    $FF $越大,则输出功率越高,说明硅光电池对光的利用率越高,其输出特性越接近理想状态(即 $I_m$ 越接近 $I_{SC}$,$U_m$ 越接近 $U_{OC}$).$FF $取决于入射光强、材料的禁带宽度、理想系数、负载电阻等.
+\end{enumerate}
+\item 光源定标与光强关系\\
+实验中光源光强无法直接测量,需通过"光源电压-光强"定标实现间接换算.由于灯丝的温度会随着电流的增加而升高,所以灯丝的电阻前后也会发生很大的改变.这样就使得灯丝的电流、电压变化并非呈线性关系.实际上灯丝的电流电压的关系为:
+\[
+U = K \cdot I^n,
+\]
+转换为
+\[
+I = \frac{1}{R} \cdot \sqrt[n]{U} = A \cdot U^m,
+\]
+其中 $K,\; n$ 是灯丝制作相关参数. 做近似假设:认为灯泡的光照强度与其实际功率成正比,即:
+\[
+P_{\text{光强}} = k \cdot P_0 = k \cdot U \cdot I = k \cdot U \cdot A \cdot U^m = B \cdot U^{m+1}.
+\]
+
+因此,光强 $P_{\text{光强}}$ 与光源电压 $U_0$ 的关系可通过幂指数拟合得到:
+\[
+P_{\text{光强}} = B \cdot U_0^{\,m+1},
+\]
+其中 $B$ 为比例系数,$m$ 为与灯丝特性相关的指数.
+\end{enumerate}
+
+\section{实验内容}
+
+\subsection{无光照硅光电池的伏安特性测量}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex1circ.png}
+    \caption{无光照硅光电池的伏安特性测量电路图}
+    \label{fig:ex1circ}
+\end{figure}
+按图~\ref{fig:ex1circ}正确连接电路,取样电阻取$R=10\Omega$,调节稳压电源(0-6.0$V$),每隔$0.1V$记录一组$U_1$和$U_2$的数值,则硅光电池实际电压:\(U=U_1-U_2\)(单位:$V$),通过硅光电池电流:\(I=\frac{U_2}{10}\)(单位:$mA$).整理$I$、$U$数据表,绘制$I-U$曲线,用指数函数拟合曲线,对比与普通二极管伏安特性的一致性.
+\subsection{光强不变时,硅光电池的负载特性测量}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex2circ.png}
+    \caption{光强不变时,硅光电池的负载特性测量电路图}
+    \label{fig:ex2circ}
+\end{figure}
+按图~\ref{fig:ex2circ}正确连接电路,,固定光源电压为6.0~6.5$V$间的某一值,调节外接负载,从$0\sim100k\Omega$ ,记录硅光电池两端的电压$U_1$,及取样电阻两端的电压$U_2$ .负载电阻较大时需加密测量,避免错过最大功率点.根据实验测量数据 \( U_1 \)、\( U_2 \),计算硅光电池输出电压 \( U = U_1(V) \),和硅光电池输出电流  
+\[ I = \frac{U_2}{10} \, (\text{mA}) \].
+计算电池外加负载 \( R_L = \frac{U}{I} \, (\text{k}\Omega) \),输出功率 \( P = UI \, (\text{mW}) \).  
+
+整理输出电流 \( I \) 与输出电压 \( U \) 数据表,及输出功率 \( P \) 与外接负载 \( R_L \) 的数据表,绘制  
+\[ I - U \] 曲线图,及 \( P - R_L \) 曲线图.从这些曲线中读取最大输出功率 \( P_m \),及对应的 \( U_m \)、\( I_m \)、\( R_m \);  
+
+读取短路电流 \( I_{SC} \)(\( U = 0 \) 时的电流)与开路电压 \( U_{OC} \)(\( I = 0 \) 时的电压)求出硅光电池的填充因子  
+\[ FF = \frac{P_m}{I_{SC} \cdot U_{OC}} \].
+
+\subsection{光源定标}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex3circ.png}
+    \caption{光源定标电路图}
+    \label{fig:ex3circ}
+\end{figure}
+按图~\ref{fig:ex3circ}正确接线,将数字电压表换档开关调至 "光功率计档",调节光源电压 \( U_0 \)(\( 0-6.5\,\mathrm{V} \)),每隔 \( 0.1\,\mathrm{V} \)(视课时而定)记录光源电压 \( U_0 \) 对应光照强度 \( P_{\text{光强}} \) 的数值;
+
+整理 \( U_0 \)、\( P_{\text{光强}} \) 数据表,以 \( U_0 \) 为横坐标、\( P_{\text{光强}} \) 为纵坐标绘制曲线,并进行幂指数函数拟合,得到  
+\[ P_{\text{光强}} = B \cdot U_0^{m+1} \]  
+的经验公式,以便用于后续光强换算.
+\subsection{开路电压$U_{OC}$与相对光强的关系测量}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex4circ.png}
+    \caption{开路电压与相对光强的关系测量电路图}
+    \label{fig:ex4circ}
+\end{figure}
+按图~\ref{fig:ex4circ}正确正确连接电路,将硅光电池输出端开路(不接负载),选择大量程的电压表.调节光源电压 \( U_0 \)(\( 0-6.5\,\mathrm{V} \)),每隔 \( 0.1\,\mathrm{V} \)(视课时而定)记录对应开路电压 \( U_{OC} \) 的数值;依据预实验的定标得到的经验公式 \( P_{\text{光源}} = B \cdot U_0^{m+1} \),将光源电压 \( U_0 \) 的数值转换为光照强度 \( P_{\text{光源}} \),定义某一光强为基准 \( P_0 \),计算相对光强 \( \frac{P_t}{P_0} \);整理 \( \frac{P_t}{P_0} \)、\( U_{OC} \) 数据表,绘制 \( U_{OC} - \left( \frac{P_t}{P_0} \right) \) 曲线,用对数函数拟合,验证 \( U_{OC} \) 随相对光强 \( \frac{P_t}{P_0} \) 对数增长的规律.
+\[U_{OC} = \frac{nkT}{e} \cdot \ln\left(\frac{I_{Ph}}{I_0} + 1\right) \approx \frac{nkT}{e} \cdot \ln\left(\frac{I_{Ph}}{I_0}\right), \quad U_{OC} \approx K \cdot \ln\left(\frac{P_i}{P_0}\right)\]
+\subsection{短路电流$I_{SC}$与相对光强的关系测量}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex5circ.png}
+    \caption{短路电流与相对光强的关系测量电路图}
+    \label{fig:ex5circ}
+\end{figure}
+按图~\ref{fig:ex5circ}正确连接电路,取样电阻取$10\Omega$;数字电压表测量取样电阻两端电压$U_2$.
+光源电压 $U_0$ 从 $0\,\mathrm{V}$ 逐步调节至 $6.5\,\mathrm{V}$,每隔 $0.5\,\mathrm{V}$ 记录一组 $U_0$ 与 $U_2$ 的数据(因低电压时 $I_{SC}$ 过小,测量误差较大,此时应增大电压间隔).\\
+
+依据实验三定标得到的经验公式 $P_{\text{光强}} = B \cdot U_0^{m+1}$,将光源电压 $U_0$ 的数值转换为光照强度 $P_{\text{光强}}$,定义某一光强为基准 $P_0$,计算相对光强 $\frac{P_t}{P_0}$;
+根据本实验测量的取样电阻两端电压 $U_2$,计算短路电流
+\[
+I_{SC} = \frac{U_2}{10} \; (\mathrm{mA})
+\]
+整理 $\frac{P_t}{P_0}$、$I_{SC}$ 数据表,绘制 $I_{SC} - \frac{P_t}{P_0}$ 曲线,用线性函数拟合,验证 $I_{SC}$ 随相对光强线性增长的规律.
+\subsection{反向偏压状态下硅光电池的光电特性}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figs/ex6circ.png}
+    \caption{反向偏压状态下硅光电池的光电特性电路图}
+    \label{fig:ex6circ}
+\end{figure}
+按图~\ref{fig:ex6circ}正确连接电路,取样电阻取$10\Omega$;
+设置光源电压 $U_0$ 分别为 $2\,\mathrm{V}$、$3\,\mathrm{V}$ 和 $4\,\mathrm{V}$ 时,调节电源电压 $U_1$,从 $0\,\mathrm{V}$ 逐步调节至 $6.5\,\mathrm{V}$,每隔 $0.5\,\mathrm{V}$ 记录取样电阻两端的电压 $U_2$ 数据.\\
+依据本实验测量的取样电阻两端电压 $U_2$,计算通过硅光电池的电流
+\[
+I = \frac{U_2}{10} \; (\mathrm{mA})
+\]
+计算硅光电池两端的电压
+\[
+U = U_1 - U_2
+\]
+整理 $U$、$I$ 数据表,绘制 $I$-$U$ 曲线,将不同 $U_0$ 下的 $I$-$U$ 曲线画到一个图里.
+
+\section{实验数据处理与分析}
+\subsection{无光照硅光电池的伏安特性测量}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{无光照时硅光电池的伏安特性}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        稳压电源电压 $U_1(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ & 电流 $I(\mathrm{mA})$ \\
+        \hline 
+        1.31 & 0.1 & 0.01 \\ 
+        \hline 
+        1.41 & 0.1 & 0.01 \\ 
+        \hline 
+        1.51 & 0.1 & 0.01 \\
+        \hline 
+        1.60 & 0.1 & 0.01 \\ 
+        \hline 
+        1.71 & 0.2 & 0.02 \\ 
+        \hline 
+        1.82 & 0.2 & 0.02 \\
+        \hline
+        1.91 & 0.3 & 0.03 \\
+        \hline
+        2.01 & 0.3 & 0.03 \\
+        \hline
+        2.11 & 0.4 & 0.04 \\
+        \hline
+        2.20 & 0.4 & 0.04 \\
+        \hline
+        2.31 & 0.5 & 0.05 \\
+        \hline
+        2.40 & 0.6 & 0.06 \\
+        \hline
+        2.50 & 0.7 & 0.07 \\
+        \hline
+        2.60 & 0.8 & 0.08 \\
+        \hline
+        2.71 & 0.9 & 0.09 \\
+        \hline
+        2.80 & 1.0 & 0.10 \\
+        \hline
+        2.91 & 1.1 & 0.11 \\
+        \hline
+        3.01 & 1.3 & 0.13 \\
+        \hline
+        3.12 & 1.4 & 0.14 \\
+        \hline
+        3.20 & 1.6 & 0.16 \\
+        \hline
+        3.30 & 1.8 & 0.18 \\
+        \hline
+        3.41 & 2.0 & 0.20 \\
+        \hline
+        3.51 & 2.3 & 0.23 \\
+        \hline
+        3.61 & 2.6 & 0.26 \\
+        \hline
+        3.71 & 2.9 & 0.29 \\
+        \hline
+        3.80 & 3.3 & 0.33 \\
+        \hline
+        3.91 & 3.8 & 0.38 \\
+        \hline
+        4.00 & 4.3 & 0.43 \\
+        \hline
+        4.11 & 4.9 & 0.49 \\
+        \hline
+        4.20 & 5.5 & 0.55 \\
+        \hline
+        4.30 & 6.6 & 0.66 \\
+        \hline
+        4.40 & 7.7 & 0.77 \\
+        \hline
+        4.50 & 8.9 & 0.89 \\
+        \hline
+        4.60 & 10.5 & 1.05 \\
+        \hline
+        4.71 & 12.9 & 1.29 \\
+        \hline
+        4.81 & 15.1 & 1.51 \\
+        \hline
+        4.90 & 18.0 & 1.80 \\
+        \hline
+        5.00 & 21.7 & 2.17 \\
+        \hline
+        5.09 & 25.6 & 2.56 \\
+        \hline
+        5.21 & 32.1 & 3.21 \\
+        \hline
+        5.30 & 38.6 & 3.86 \\
+        \hline
+        5.40 & 46.3 & 4.63 \\
+        \hline
+        5.49 & 55.7 & 5.57 \\
+        \hline
+        5.59 & 66.8 & 6.68 \\
+        \hline
+        5.70 & 82.5 & 8.25 \\
+        \hline
+        5.81 & 98.8 & 9.88 \\
+        \hline
+        5.90 & 115.6 & 11.56 \\
+        \hline
+        6.00 & 135.8 & 13.58 \\
+        \hline
+\end{tabular}
+\label{tab:ex1data}
+\end{table}
+利用表~\ref{tab:ex1data}中的数据,绘制无光照硅光电池的伏安特性曲线,并用指数函数进行拟合,如图~\ref{fig:ex1iv}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part1_IvsU.pdf}
+    \caption{无光照硅光电池的伏安特性曲线及指数拟合}
+    \label{fig:ex1iv}
+\end{figure}
+从图中可以看出,无光照硅光电池的伏安特性曲线与普通二极管的伏安特性一致,符合指数关系,验证了硅光电池在无光照条件下的二极管特性.
+
+\subsection{光强不变时,硅光电池的负载特性测量}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{光强不变时硅光电池的负载特性数据(光源电压$U_0=6.12\mathrm{V}$, 取样电阻$10\Omega$)}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        硅光电池电压 $U_2(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ & 回路电流($\mathrm{mA}$) \\
+        \hline
+        0.01 & 16.3 & 1.63 \\
+        \hline
+        1.55 & 16.0 & 1.60 \\
+        \hline
+        2.74 & 15.8 & 1.58 \\
+        \hline
+        3.26 & 15.7 & 1.57 \\
+        \hline
+        3.41 & 15.7 & 1.57 \\
+        \hline
+        3.50 & 15.7 & 1.57 \\
+        \hline
+        3.60 & 15.6 & 1.56 \\
+        \hline
+        3.74 & 15.6 & 1.56 \\
+        \hline
+        3.81 & 15.3 & 1.53 \\
+        \hline
+        3.83 & 15.5 & 1.55 \\
+        \hline
+        3.99 & 14.4 & 1.44 \\
+        \hline
+        4.23 & 13.2 & 1.32 \\
+        \hline
+        4.28 & 11.6 & 1.16 \\
+        \hline
+        4.50 & 9.5 & 0.95 \\
+        \hline
+        4.60 & 7.2 & 0.72 \\
+        \hline
+        4.61 & 6.8 & 0.68 \\
+        \hline
+        4.66 & 5.5 & 0.55 \\
+        \hline
+        4.67 & 5.2 & 0.52 \\
+        \hline
+        4.70 & 4.1 & 0.41 \\
+        \hline
+        4.72 & 3.3 & 0.33 \\
+        \hline
+        4.74 & 2.8 & 0.28 \\
+        \hline
+        4.76 & 2.0 & 0.20 \\
+        \hline
+        4.77 & 1.7 & 0.17 \\
+        \hline
+        4.78 & 1.3 & 0.13 \\
+        \hline
+        4.78 & 0.8 & 0.08 \\
+        \hline
+        4.79 & 0.4 & 0.04 \\
+        \hline
+    \end{tabular}
+\label{tab:ex2data}
+\end{table}
+
+由表~\ref{tab:ex2data}中的数据,绘制硅光电池的负载特性曲线$I-U$和输出功率$P-R_L$曲线,如图~\ref{fig:ex2iv}和图~\ref{fig:ex2pr}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part2_IvsU.pdf}
+    \caption{光强不变时硅光电池的负载特性曲线$I-U$}
+    \label{fig:ex2iv}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part2_PvsR.pdf}
+    \caption{光强不变时硅光电池的输出功率$P-R_L$曲线}
+    \label{fig:ex2pr}
+\end{figure}
+从图~\ref{fig:ex2pr}中可以看出,硅光电池的输出功率随负载电阻变化,存在一个最大输出功率$P_m$,对应的负载电阻为最佳负载电阻$R_m$. 根据数据计算得到:
+\begin{itemize}
+    \item 短路电流$I_{SC} \approx 1.63\,\mathrm{mA}$
+    \item 开路电压$U_{OC} \approx 4.79\,\mathrm{V}$
+    \item 最大输出功率$P_m \approx 5.94\,\mathrm{mW}$
+    \item 对应电压$U_m \approx 3.83\,\mathrm{V}$, 电流$I_m \approx 1.55\,\mathrm{mA}$
+    \item 最佳负载电阻$R_m \approx 2.47\,\mathrm{k}\Omega$
+    \item 填充因子$FF \approx 0.76$.
+\end{itemize}
+
+\subsection{光源定标}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{光源定标数据}
+    \begin{tabular}{|c|c|}
+        \hline
+        光源电压 $U_0(\mathrm{V})$ & 光强度($\mathrm{mW}$) \\
+        \hline
+        1.45 & 0.1 \\
+        \hline
+        1.61 & 0.2 \\
+        \hline
+        1.72 & 0.4 \\
+        \hline
+        1.82 & 0.6 \\
+        \hline
+        1.94 & 1.0 \\
+        \hline
+        2.00 & 1.2 \\
+        \hline
+        2.11 & 1.6 \\
+        \hline
+        2.23 & 2.2 \\
+        \hline
+        2.31 & 2.7 \\
+        \hline
+        2.39 & 3.2 \\
+        \hline
+        2.52 & 4.1 \\
+        \hline
+        2.63 & 5.0 \\
+        \hline
+        2.70 & 5.6 \\
+        \hline
+        2.79 & 6.7 \\
+        \hline
+        2.92 & 8.1 \\
+        \hline
+        3.03 & 9.5 \\
+        \hline
+        3.17 & 11.6 \\
+        \hline
+        3.27 & 13.1 \\
+        \hline 
+        3.39 & 15.3 \\
+        \hline
+        3.53 & 18.1 \\
+        \hline
+        3.68 & 21.3 \\
+        \hline
+        3.85 & 25.0 \\
+        \hline
+        3.97 & 28.1 \\
+        \hline
+        4.12 & 32.4 \\
+        \hline
+        4.25 & 36.1 \\
+        \hline
+        4.33 & 38.5 \\
+        \hline
+        4.43 & 38.5 \\
+        \hline
+        4.59 & 47.6 \\
+        \hline
+        4.70 & 50.7 \\
+        \hline
+        4.82 & 55.5 \\
+        \hline
+        4.95 & 60.1 \\
+        \hline
+        5.00 & 61.9 \\
+        \hline
+        5.13 & 66.6 \\
+        \hline
+        5.28 & 71.5 \\
+        \hline
+        5.39 & 75.4 \\
+        \hline
+        5.55 & 79.9 \\
+        \hline
+        5.66 & 83.4 \\
+        \hline
+        5.79 & 87.2 \\
+        \hline
+        5.90 & 90.7 \\
+        \hline
+        6.13 & 97.5 \\
+        \hline
+        6.21 & 99.7 \\
+        \hline
+        6.33 & 103.4 \\
+        \hline
+        6.42 & 105.8 \\
+        \hline
+        6.51 & 108.8 \\
+        \hline
+    \end{tabular}
+\label{tab:ex3data}
+\end{table}
+由表~\ref{tab:ex3data}中的数据,绘制光源电压$U_0$与光强$P_{\text{光强}}$的关系曲线,并用幂指数函数进行拟合,如图~\ref{fig:ex3calib}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part3_PvsU.pdf}
+    \caption{光源定标曲线及幂指数拟合曲线}
+    \label{fig:ex3calib}
+\end{figure}
+得到经验公式为
+\begin{equation}
+P_\text{光强} = 0.65 \cdot U_0^{1.77 + 1} \; (\mathrm{mW})
+\label{eq:ex3calib}
+\end{equation}
+
+\subsection{开路电压$U_{OC}$与相对光强的关系测量}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{开路电压与相对光强数据}
+    \begin{tabular}{|c|c|}
+        \hline
+        光源电压 $U_0(\mathrm{V})$ & 开路电压 $U_{OC}(\mathrm{V})$ \\
+        \hline
+        0.79 & 0.01 \\
+        \hline
+        0.88 & 0.02 \\
+        \hline
+        0.99 & 0.06 \\
+        \hline
+        1.10 & 0.13 \\
+        \hline
+        1.19 & 0.22 \\
+        \hline
+        1.30 & 0.38 \\
+        \hline
+        1.43 & 0.60 \\
+        \hline
+        1.50 & 0.72 \\
+        \hline
+        1.59 & 0.90 \\
+        \hline
+        1.71 & 1.13 \\
+        \hline
+        1.80 & 1.30 \\
+        \hline
+        1.95 & 1.58 \\
+        \hline
+        2.07 & 1.79 \\
+        \hline
+        2.13 & 1.88 \\
+        \hline
+        2.32 & 2.18 \\
+        \hline
+        2.40 & 2.31 \\
+        \hline
+        2.49 & 2.44 \\
+        \hline
+        2.61 & 2.62 \\
+        \hline
+        2.72 & 2.76 \\
+        \hline
+        2.84 & 2.92 \\
+        \hline
+        2.92 & 3.02 \\
+        \hline
+        3.04 & 3.17 \\
+        \hline
+        3.12 & 3.25 \\
+        \hline
+        3.21 & 3.35 \\
+        \hline
+        3.33 & 3.47 \\
+        \hline
+        3.41 & 3.55 \\
+        \hline
+        3.51 & 3.64 \\
+        \hline
+        3.61 & 3.72 \\
+        \hline
+        3.73 & 3.80 \\
+        \hline
+        3.83 & 3.87 \\
+        \hline
+        3.95 & 3.99 \\
+        \hline
+        4.16 & 4.07 \\
+        \hline
+        4.48 & 4.24 \\
+        \hline
+        4.61 & 4.30 \\
+        \hline
+        4.74 & 4.36 \\
+        \hline
+        4.87 & 4.41 \\
+        \hline
+        5.05 & 4.48 \\
+        \hline
+        5.18 & 4.52 \\
+        \hline
+        5.45 & 4.60 \\
+        \hline
+        5.64 & 4.60 \\
+        \hline
+        5.80 & 4.69 \\
+        \hline
+        6.05 & 4.76 \\
+        \hline
+        6.24 & 4.80 \\
+        \hline
+        6.38 & 4.83 \\
+        \hline
+        6.54 & 4.86 \\
+        \hline
+    \end{tabular}
+\label{tab:ex4data}
+\end{table}
+
+利用式~\ref{eq:ex3calib}将表~\ref{tab:ex4data}中的光源电压$U_0$转换为光强$P_{\text{光强}}$,并计算相对光强$\frac{P_t}{P_0}$,绘制开路电压$U_{OC}$与相对光强$\frac{P_t}{P_0}$的关系曲线,如图~\ref{fig:ex4uoc}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part4_Uoc-logP.pdf}
+    \caption{开路电压$U_{OC}$与相对光强$\frac{P_t}{P_0}$的关系曲线及对数拟合曲线}
+    \label{fig:ex4uoc}
+\end{figure}
+从图~\ref{fig:ex4uoc}中可以看出,开路电压$U_{OC}$与相对光强$\frac{P_t}{P_0}$呈对数关系,验证了理论预期(取光功率的中位数为基准).
+
+\subsection{短路电流$I_{SC}$与相对光强的关系测量}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{短路电流与相对光强数据(取样电阻$10\Omega$)}
+    \begin{tabular}{|c|c|}
+        \hline
+        光源电压 $U_0(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ \\
+        \hline
+        1.99 & 0.2 \\
+        \hline
+        2.57 & 0.7 \\
+        \hline
+        3.00 & 1.4 \\
+        \hline
+        3.53 & 2.6 \\
+        \hline
+        4.04 & 4.3 \\
+        \hline
+        4.50 & 6.2 \\
+        \hline
+        5.01 & 8.8 \\
+        \hline
+        5.53 & 12.0 \\
+        \hline
+        6.02 & 15.6 \\
+        \hline
+        6.55 & 20.1 \\
+        \hline
+    \end{tabular}
+\label{tab:ex5data}
+\end{table}
+
+利用式~\ref{eq:ex3calib}将表~\ref{tab:ex5data}中的光源电压$U_0$转换为光强$P_{\text{光强}}$,并计算相对光强$\frac{P_t}{P_0}$;根据取样电阻两端电压$U_2$,计算短路电流$I_{SC}$,绘制短路电流$I_{SC}$与相对光强$\frac{P_t}{P_0}$的关系曲线,如图~\ref{fig:ex5isc}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part5_IscvsP.pdf}
+    \caption{短路电流$I_{SC}$与相对光强$\frac{P_t}{P_0}$的关系曲线及线性拟合曲线}
+    \label{fig:ex5isc}
+\end{figure}
+从图~\ref{fig:ex5isc}中可以看出,短路电流$I_{SC}$与相对光强$\frac{P_t}{P_0}$呈线性关系,验证了理论预期(取光功率的中位数为基准).
+
+\subsection{反向偏压状态下硅光电池的光电特性}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{反向偏压状态下硅光电池的光电特性数据(取样电阻$10\Omega$, 光源电压$U_0=2\mathrm{V}$)}
+    \begin{tabular}{|c|c|}
+        \hline
+        稳压电源电压 $U_1(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ \\
+        \hline
+        0.50 & 0.2 \\
+        \hline
+        0.99 & 0.2 \\
+        \hline
+        1.50 & 0.2 \\
+        \hline
+        2.00 & 0.3 \\
+        \hline
+        2.50 & 0.3 \\
+        \hline
+        3.00 & 0.3 \\
+        \hline
+        3.50 & 0.3 \\
+        \hline
+        4.00 & 0.3 \\
+        \hline
+        4.51 & 0.3 \\
+        \hline
+        5.00 & 0.3 \\
+        \hline
+        5.50 & 0.3 \\
+        \hline
+        6.00 & 0.4 \\
+        \hline
+        6.50 & 0.4 \\
+        \hline
+    \end{tabular}
+\label{tab:ex6data_U0_2V}
+\end{table}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{反向偏压状态下硅光电池的光电特性数据(取样电阻$10\Omega$, 光源电压$U_0=3\mathrm{V}$)}
+    \begin{tabular}{|c|c|}
+        \hline
+        稳压电源电压 $U_1(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ \\
+        \hline
+        0.00 & 1.4 \\
+        \hline
+        0.49 & 1.4 \\
+        \hline
+        1.00 & 1.4 \\
+        \hline
+        1.50 & 1.5 \\
+        \hline
+        2.00 & 1.5 \\
+        \hline
+        2.49 & 1.6 \\
+        \hline
+        2.98 & 1.6 \\
+        \hline
+        3.50 & 1.7 \\
+        \hline
+        3.99 & 1.7 \\
+        \hline
+        4.49 & 1.7 \\
+        \hline
+        5.00 & 1.7 \\
+        \hline
+        5.50 & 1.8 \\
+        \hline
+        5.99 & 1.8 \\
+        \hline
+        6.50 & 1.8 \\
+        \hline
+    \end{tabular}
+\label{tab:ex6data_U0_3V}
+\end{table}
+\begin{table}[H]
+    \small
+    \renewcommand{\arraystretch}{0.95}
+    \centering
+    \caption{反向偏压状态下硅光电池的光电特性数据(取样电阻$10\Omega$, 光源电压$U_0=4\mathrm{V}$)}
+    \begin{tabular}{|c|c|}
+        \hline
+        稳压电源电压 $U_1(\mathrm{V})$ & 取样电阻($10\Omega$)电压 $U_2(\mathrm{V})$ \\
+        \hline
+        0.00 & 4.3 \\
+        \hline
+        0.48 & 4.4 \\
+        \hline
+        0.99 & 4.5 \\
+        \hline
+        1.51 & 4.5 \\
+        \hline
+        2.00 & 4.6 \\
+        \hline
+        2.52 & 4.7 \\
+        \hline
+        2.98 & 4.8 \\
+        \hline
+        3.51 & 4.9 \\
+        \hline
+        3.99 & 5.1 \\
+        \hline
+        4.48 & 5.2 \\
+        \hline
+        5.01 & 5.2 \\
+        \hline
+        5.50 & 5.3 \\
+        \hline
+        5.99 & 5.3 \\
+        \hline
+        6.49 & 5.4 \\
+        \hline
+    \end{tabular}
+\label{tab:ex6data_U0_4V}
+\end{table}
+
+根据表~\ref{tab:ex6data_U0_2V}、表~\ref{tab:ex6data_U0_3V}和表~\ref{tab:ex6data_U0_4V}中的数据,计算硅光电池的电流$I$和电压$U$,绘制反向偏压状态下硅光电池的光电特性曲线,如图~\ref{fig:ex6iv}所示.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figs/part6_IvsU.pdf}
+    \caption{反向偏压状态下硅光电池的光电特性曲线}
+    \label{fig:ex6iv}
+\end{figure}
+从图~\ref{fig:ex6iv}中可以看出,在反向偏压状态下,硅光电池的电流基本保持恒定,验证了理论预期.
+
+\section{思考题}
+\paragraph{太阳能在现代生活中的应用与优势?}
+太阳能作为一种可再生能源, 在现代生活中有着广泛的应用, 包括但不限于以下几个方面:
+\begin{itemize}
+    \item \textbf{光伏发电}: 太阳能电池板将太阳光直接转换为电能, 用于家庭, 商业和工业的电力供应,减少对传统化石燃料的依赖.
+    \item \textbf{太阳能热水器}: 利用太阳能加热水, 提供家庭和商业用途的热水, 节省能源消耗.
+    \item \textbf{太阳能照明}: 太阳能路灯和庭院灯利用太阳能供电, 提供环保的照明解决方案.
+    \item \textbf{太阳能交通工具}: 太阳能汽车和船只利用太阳能作为辅助动力, 减少碳排放.
+\end{itemize}
+太阳能的优势主要体现在以下几个方面:
+\begin{itemize}
+    \item \textbf{可再生性}: 太阳能是取之不尽, 用之不竭的能源, 不会枯竭.
+    \item \textbf{环保性}: 太阳能发电过程中不产生污染物, 有助于减少温室气体排放和环境污染.
+    \item \textbf{经济性}: 随着技术进步, 太阳能设备成本逐渐降低, 长期来看具有较高经济效益.
+    \item \textbf{分布式能源}: 太阳能系统可以安装在用户所在地, 减少输电损耗和基础设施建设成本.
+\end{itemize}
+\paragraph{选取不同大小取样电阻对实验数据精度和准确度的影响?}
+使用$1\Omega$电阻时,对电路负载影响小,但测量电压信号较弱,精度较低;使用$10\Omega$电阻时,在负载效应和测量精度之间取得较好平衡;使用$100\Omega$电阻时,测量信号强、精度高,但会引入明显的负载效应,可能改变电路实际工作状态.
+
+\paragraph{实验中,电压表对电路有什么影响,如何减小影响?还有什么因素对实验有影响?}
+电压表接入电路时,由于其内阻并非无穷大,会分流部分电流,导致测量电压低于真实值,这种影响在高内阻测量时尤为明显.为减小影响,应选用高内阻电压表、使用较高量程档位, 或采用补偿法测量. 此外,实验还受桌面振动、环境温度等因素的影响.
+
+\section{心得体会}
+该实验电路主要为黑箱形式, 连接简单, 操作方便(\textbf{只需注意硅光电池的正负极连接方向}). 主要工作量在于数据采集和处理.
+
+大量程电压表的示数在电路改变后的一段时间内波动较大, 需要等待读数稳定后再记录数值.
+
+上述黑箱形式的电路, 使得实验过程更专注于数据的采集和分析, 而非电路的搭建. 相应地, 对可能的误差分析造成了较大的困难.
+\section{附录}
+\includepdf[pages=-]{Figs/黄浩桓-光电探测-预习报告.pdf}
+\includepdf[pages=-]{Figs/黄浩桓-光电探测-数据.pdf}
+\end{document}
